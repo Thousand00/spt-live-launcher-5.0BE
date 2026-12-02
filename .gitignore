@@ -22,3 +22,4 @@ Thumbs.db
 .vs/
 .idea/
 *.user
+dist/
