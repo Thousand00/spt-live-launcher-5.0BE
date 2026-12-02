@@ -1,0 +1,24 @@
+# 编译中间产物（可随时 dotnet build 重新生成）
+bin/
+obj/
+
+# 发布产物（由 scripts\build.ps1 生成，约 23 MB，不入库）
+install/
+
+# 参考仓库：体积大且是独立 git 克隆，本地保留、不入库
+refs/
+
+# 原版 4.1 源码：独立 git 克隆，本地保留、不入库
+upstream-original/
+
+# 运行期文件（如果误在源码目录里跑过 exe）
+SptLiveLauncher.json
+SptLiveLauncher.log
+SptLiveLauncher-server.log
+
+# 系统/编辑器杂项
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+*.user

@@ -1,0 +1,191 @@
+using System.Diagnostics;
+using Microsoft.Win32;
+
+namespace SptLauncher.Services;
+
+/// <summary>
+/// 与游戏客户端有关的一切：正版校验、客户端版本一致性、启动、等待退出。
+///
+/// 5.0 BE 适配：
+///  · 客户端核心 DLL 位置变了：4.1 是 BepInEx/plugins/spt/spt-core.dll，
+///    5.0 BE 实际在 BepInEx/plugins/sptushonka/SPTushonka.Core.dll —— 两个都探测，优先 5.0 的；
+///  · 版本比较改为"主次修三段相等"（原版是字符串前缀比较，遇到 "5.0.0-dev"、BLEEDING EDGE 之类会误报）；
+///  · 只做检测与启动，**不碰游戏目录里的任何文件**（官方启动器会删 BattlEye/WinPixEventRuntime、打 delta 补丁，这些一律不做）。
+/// </summary>
+public static class GameService
+{
+    private const string GameExe = "EscapeFromTarkov.exe";
+
+    // 与官方启动器 Paths.cs 相同的卸载注册表键
+    private const string BsgUninstallKey = @"Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\EscapeFromTarkov";
+    private const string SteamUninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 3932890";
+
+    /// <summary>5.0 BE 与 4.1 的客户端核心 DLL 候选位置（相对游戏根目录）。</summary>
+    public static readonly string[] CoreDllCandidates =
+    [
+        Path.Combine("BepInEx", "plugins", "sptushonka", "SPTushonka.Core.dll"),
+        Path.Combine("BepInEx", "plugins", "spt", "spt-core.dll"),
+        Path.Combine("BepInEx", "plugins", "sptushonka", "SPTushonka.SinglePlayer.dll"),
+    ];
+
+    public static bool HasLegalCopy()
+    {
+        if (!OperatingSystem.IsWindows()) return true;
+
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+        {
+            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+            foreach (var path in new[] { BsgUninstallKey, SteamUninstallKey })
+            {
+                using var key = hklm.OpenSubKey(path);
+                if (key is not null) return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static string? GetGameExePath(string gamePath) => Path.Combine(gamePath, GameExe);
+
+    /// <summary>游戏版本，如 1.3.5.48982；读不到返回 null。</summary>
+    public static string? GetGameVersion(string gamePath)
+    {
+        var exe = GetGameExePath(gamePath);
+        return File.Exists(exe) ? FileVersionInfo.GetVersionInfo(exe).FileVersion : null;
+    }
+
+    /// <summary>找客户端核心 DLL 的实际路径（找不到返回 null）。</summary>
+    public static string? FindCoreDll(string gamePath, string? configured = null)
+    {
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            var custom = Path.IsPathRooted(configured) ? configured : Path.Combine(gamePath, configured);
+            if (File.Exists(custom)) return custom;
+        }
+
+        foreach (var relative in CoreDllCandidates)
+        {
+            var full = Path.Combine(gamePath, relative);
+            if (File.Exists(full)) return full;
+        }
+
+        return null;
+    }
+
+    public static string? GetCoreDllVersion(string gamePath, string? configured = null)
+    {
+        var dll = FindCoreDll(gamePath, configured);
+        return dll is null ? null : FileVersionInfo.GetVersionInfo(dll).FileVersion;
+    }
+
+    /// <summary>
+    /// 取版本号的前三段（1.3.5 / 5.0.0），做归一化比较。
+    /// 服务端 /launcher/v2/version 可能带 " - BLEEDINGEDGE" 之类的后缀，先切掉。
+    /// </summary>
+    public static string NormalizeTriple(string? version)
+    {
+        if (string.IsNullOrWhiteSpace(version)) return "";
+
+        var head = version.Split(" - ", 2)[0].Trim();
+        var cut = head.IndexOfAny(['-', '+', ' ']);
+        if (cut > 0) head = head[..cut];
+
+        var parts = head.Split('.');
+        return parts.Length >= 3 ? $"{parts[0]}.{parts[1]}.{parts[2]}" : head;
+    }
+
+    /// <summary>
+    /// 版本一致性检查：客户端核心 DLL 的主次修三段必须和服务端三段完全相等。
+    /// 返回 null 表示通过，否则返回给玩家看的问题描述。
+    /// </summary>
+    public static string? CheckVersionMismatch(string gamePath, string? serverVersion, string? configuredDll = null)
+    {
+        var dll = FindCoreDll(gamePath, configuredDll);
+        if (dll is null) return Loc.F("errNoSptCore", string.Join(" / ", CoreDllCandidates));
+
+        var client = FileVersionInfo.GetVersionInfo(dll).FileVersion ?? "";
+        if (string.IsNullOrWhiteSpace(serverVersion)) return null;
+
+        var server = NormalizeTriple(serverVersion);
+        var clientTriple = NormalizeTriple(client);
+
+        return string.Equals(server, clientTriple, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : Loc.F("errVersionMismatch", server, client);
+    }
+
+    /// <summary>
+    /// 游戏版本与服务器兼容版本是否对得上（仅当两边都能解析时检查）。
+    /// 例如 server=1.3.5.1.48982 只取后四段 1.3.5.48982 与 exe 的 1.3.5.48982 比较。
+    /// </summary>
+    public static bool GameMatchesServer(string? gameVersion, string? serverEftVersion)
+    {
+        if (string.IsNullOrWhiteSpace(gameVersion) || string.IsNullOrWhiteSpace(serverEftVersion)) return true;
+
+        var server = serverEftVersion.Trim();
+
+        // 5.0 的 compatibleTarkovVersion 是五段 1.3.5.1.48982，而 exe 文件版本是四段 1.3.5.48982：
+        // 第三段是补丁号、两边对不上，真正能对上的是 主版本 + 构建号（这里是 1.3.* 与 48982）。
+        // 注意不能拼成 "1.3.48982" 再去 Contains —— 游戏版本串里它不是连续子串。
+        var sParts = server.Split('.');
+        if (sParts.Length < 4) return string.Equals(server, gameVersion, StringComparison.OrdinalIgnoreCase);
+
+        var gParts = gameVersion.Split('.');
+        if (gParts.Length < 3) return false;
+
+        var serverBuild = sParts[^1];
+        var gameBuild = gParts[^1];
+        var sameMajorMinor = gParts[0] == sParts[0] && gParts[1] == sParts[1];
+
+        return sameMajorMinor && string.Equals(serverBuild, gameBuild, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>用官方启动器完全相同的参数启动游戏。</summary>
+    public static Process Launch(string gamePath, string profileId, string serverAddress)
+    {
+        var exe = GetGameExePath(gamePath);
+        if (!File.Exists(exe))
+            throw new FileNotFoundException(Loc.F("errGameExe", exe));
+
+        // 参数格式与 BSG/SPT 官方启动器一致（单引号是必须的，服务端按这个格式解析 JSON）
+        var args = $"-force-gfx-jobs native -token={profileId} " +
+                   $"-config={{'BackendUrl':'https://{SptHttp.Normalize(serverAddress)}','Version':'live','MatchingVersion':'live'}}";
+
+        var process = Process.Start(new ProcessStartInfo(exe, args)
+        {
+            UseShellExecute = false,
+            WorkingDirectory = gamePath,
+        }) ?? throw new InvalidOperationException(Loc.F("errGameExe", exe));
+
+        Log.Info($"已启动游戏 pid={process.Id} 参数={args}");
+        return process;
+    }
+
+    /// <summary>
+    /// 等游戏退出。5.0 的启动器打包成 SPTushonka.Launcher.exe，游戏本体进程名仍是 EscapeFromTarkov。
+    /// 先给一段冷启动时间（原版 12s），之后每 3 秒查一次。
+    /// </summary>
+    public static async Task WaitForExitAsync(TimeSpan startDelay, CancellationToken ct = default)
+    {
+        await Task.Delay(startDelay, ct);
+
+        while (!ct.IsCancellationRequested)
+        {
+            var procs = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(GameExe));
+            var running = procs.Length > 0;
+            foreach (var p in procs) p.Dispose();
+
+            if (!running) return;
+            await Task.Delay(TimeSpan.FromSeconds(3), ct);
+        }
+    }
+
+    /// <summary>游戏是否正在运行（用于界面上显示"游戏运行中"）。</summary>
+    public static bool IsGameRunning()
+    {
+        var procs = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(GameExe));
+        var running = procs.Length > 0;
+        foreach (var p in procs) p.Dispose();
+        return running;
+    }
+}
