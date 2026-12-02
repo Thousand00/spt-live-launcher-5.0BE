@@ -56,6 +56,21 @@ if (Test-Path $exe) {
 # ---------------------------------------------------------------- 安装
 Write-Host "== 复制文件 ==" -ForegroundColor Cyan
 if (-not (Test-Path $target)) { New-Item -ItemType Directory -Path $target | Out-Null }
+
+# 2.0.0 起改成单文件发布：exe 旁边不再需要任何 dll。
+# 从旧版（多文件发布）升级时，把上一版留下的 dll / deps.json / runtimeconfig.json 清掉，
+# 否则目录里会残留一堆过期程序集。配置、日志和玩家自己的图片一律保留。
+if (Test-Path $target) {
+    $stale = @(Get-ChildItem $target -File | Where-Object {
+        $_.Extension -in '.dll', '.json' -and
+        $_.Name -notin 'SptLiveLauncher.json'
+    })
+    if ($stale.Count -gt 0) {
+        Write-Host "清理旧版残留文件 $($stale.Count) 个（dll / deps.json / runtimeconfig.json）"
+        $stale | Remove-Item -Force
+    }
+}
+
 Copy-Item (Join-Path $Source "*") $target -Recurse -Force
 
 # 首次安装时生成一份默认配置，指向同目录的 SPT_Runtime

@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using SptLauncher.Services;
 
@@ -768,7 +769,10 @@ public partial class MainWindow : Window
 
     // ---------------------------------------------------------------- 图片与文件
 
-    /// <summary>背景图与 logo 放在 exe 旁边即可替换，无需重新编译。</summary>
+    /// <summary>
+    /// 背景图放在 exe 旁边即可替换（可选，没有就不显示）。
+    /// logo 优先读 exe 旁边的同名文件；没有时回退到内嵌资源 assets/logo.png，保证单文件发布也有默认 logo。
+    /// </summary>
     private void LoadCustomImages()
     {
         var background = TryLoadImage("background.jpg", "background.png", "background.webp");
@@ -778,7 +782,7 @@ public partial class MainWindow : Window
             BackgroundImage.IsVisible = BackgroundShade.IsVisible = true;
         }
 
-        var logo = TryLoadImage("logo.png", "logo.webp");
+        var logo = TryLoadImage("logo.png", "logo.webp") ?? LoadEmbeddedLogo();
         if (logo is not null)
         {
             LogoImage.Source = logo;
@@ -786,6 +790,19 @@ public partial class MainWindow : Window
             LogoText.IsVisible = false;
             _hasCustomLogo = true;
         }
+    }
+
+    /// <summary>读程序集里内嵌的默认 logo（avares://），单文件发布时 exe 旁边没有图片也能显示。</summary>
+    private static Bitmap? LoadEmbeddedLogo()
+    {
+        try
+        {
+            var uri = new Uri("avares://SPT.LiveLauncher/assets/logo.png");
+            if (!AssetLoader.Exists(uri)) return null;
+            using var stream = AssetLoader.Open(uri);
+            return new Bitmap(stream);
+        }
+        catch { return null; }
     }
 
     private static Bitmap? TryLoadImage(params string[] names)

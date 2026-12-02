@@ -31,10 +31,12 @@
     <AvaloniaResource Include="assets\icon\app-64.png" />
     <AvaloniaResource Include="assets\icon\app-32.png" />
 
-    <!-- 默认大 logo：复制到 exe 旁边（玩家可自行替换同名文件）；XAML 里图片与文字 logo 互斥，不会重叠 -->
-    <None Include="assets\logo.png" Link="logo.png"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-          ExcludeFromSingleFile="true" Condition="Exists('assets\logo.png')" />
+    <!--
+      默认大 logo 内嵌进程序集：单文件发布时 exe 旁边不需要再放图片，双击 exe 就能看到完整界面。
+      玩家想换成自己的 logo，仍然可以在 exe 同目录放一个 logo.png 覆盖（运行时优先读外部文件）。
+      XAML 里图片 logo 与文字 logo 互斥，不会重叠。
+    -->
+    <AvaloniaResource Include="assets\logo.png" Condition="Exists('assets\logo.png')" />
   </ItemGroup>
 
 </Project>

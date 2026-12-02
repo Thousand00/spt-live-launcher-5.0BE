@@ -24,7 +24,9 @@ powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -GamePath "<你的�
 powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -GamePath "<你的游戏目录>"
 ```
 
-需要 .NET 10 桌面运行时（本机已有 10.0.9 / 10.0.12）。
+发布版是**单个 exe**：`SPT.LiveLauncher.exe` 一个文件，自带 .NET 10 运行时，双击就能跑，旁边不需要任何 dll、`deps.json` 或 `runtimeconfig.json`。图标和默认 logo 都已内嵌进 exe。
+
+只有从源码自己编译时才会用到本机的 .NET 10 SDK（本机已有 10.0.9 / 10.0.12）。
 
 ## 目录结构
 
@@ -34,7 +36,7 @@ spt-live-launcher/
 ├─ .gitignore
 ├─ src/SptLiveLauncher/         ← 移植后的源码（.NET 10 + Avalonia 11.3.2）
 ├─ scripts/                     ← build / install / uninstall 三个 PowerShell 脚本
-├─ install/SPT.LiveLauncher-win-x64/  ← 构建产物（约 23 MB，脚本生成，可删）
+├─ install/SPT.LiveLauncher-win-x64/  ← 构建产物（单个 exe，约 46 MB，脚本生成，可删）
 ├─ docs/                        ← 文档与截图
 │   ├─ 01-移植说明.md           ← 改了什么、为什么改
 │   ├─ 02-版本差异与协议.md     ← 4.1 → 5.0 的 launcher/v2 协议对照
