@@ -1,4 +1,5 @@
 using System.Text.Json;
+using SptLauncher.Services;
 
 namespace SptLauncher;
 
@@ -58,16 +59,27 @@ public sealed class Settings
     public static string BaseDir => AppContext.BaseDirectory;
     public static string FilePath => Path.Combine(BaseDir, "SptLiveLauncher.json");
     public static string ServerLogPath => Path.Combine(BaseDir, "SptLiveLauncher-server.log");
+
+    /// <summary>记录"由启动器拉起的服务端"的 pid，启动器被强杀后下次仍能认领并收尾。</summary>
+    public static string ServerPidPath => Path.Combine(BaseDir, "SptLiveLauncher-server.pid");
     public static string LauncherLogPath => Path.Combine(BaseDir, "SptLiveLauncher.log");
+
+    /// <summary>游戏根目录的标志文件；有它才认为这一层就是游戏根目录。</summary>
+    private const string GameMarker = "EscapeFromTarkov.exe";
 
     public string ResolveGamePath()
     {
         if (!string.IsNullOrWhiteSpace(GamePath)) return Path.GetFullPath(GamePath);
 
-        // 启动器装在 <游戏>/SPT_Runtime 里时，上一级就是游戏根目录
+        // 只做一次零成本的推断：装在 <游戏>\SPT.LiveLauncher 时，上一级就是游戏根目录。
+        // 刻意不做任何盘符遍历 / 注册表查找 —— 扫盘会让人怀疑，找不到就让用户在设置里自己指定。
         var parent = Directory.GetParent(BaseDir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         return parent?.FullName ?? BaseDir;
     }
+
+    /// <summary>当前解析出的游戏目录是否真的可用（用来提示用户去设置里指定）。</summary>
+    public bool GamePathLooksValid() =>
+        File.Exists(Path.Combine(ResolveGamePath(), GameMarker));
 
     public string ResolveServerExe()
     {

@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using SptLauncher.Services;
 
 namespace SptLauncher;
@@ -124,6 +125,7 @@ public partial class MainWindow : Window
         ConfirmCreateButton.Click += async (_, _) => await CreateProfileAsync();
 
         OpenConfigButton.Click += (_, _) => OpenTextFile(Settings.FilePath);
+        BrowseGamePathButton.Click += async (_, _) => await BrowseGamePathAsync();
         CancelSettingsButton.Click += (_, _) => LeaveSettings();
         SaveSettingsButton.Click += async (_, _) => await SaveSettingsAsync();
 
@@ -606,6 +608,40 @@ public partial class MainWindow : Window
         CreateError.IsVisible = true;
     }
     // ---------------------------------------------------------------- 设置
+
+    /// <summary>让用户自己挑游戏目录；不做任何自动扫描，选完立刻校验并回填。</summary>
+    private async Task BrowseGamePathAsync()
+    {
+        try
+        {
+            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+            {
+                Title = Loc.T("gamePath"),
+                AllowMultiple = false,
+            });
+
+            var picked = folders.FirstOrDefault()?.TryGetLocalPath();
+            if (string.IsNullOrWhiteSpace(picked)) return;
+
+            // 选到子目录（如 SPT_Runtime、BepInEx）时，向上找一层含 EscapeFromTarkov.exe 的
+            var dir = new DirectoryInfo(picked);
+            for (var i = 0; i < 3 && dir is not null; i++, dir = dir.Parent)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "EscapeFromTarkov.exe")))
+                {
+                    GamePathBox.Text = dir.FullName;
+                    return;
+                }
+            }
+
+            // 没找到标志文件也照样填进去，让用户自己决定（后面自检会标红）
+            GamePathBox.Text = picked;
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"选择游戏目录失败：{ex.Message}");
+        }
+    }
 
     private void ShowSettingsPanel()
     {

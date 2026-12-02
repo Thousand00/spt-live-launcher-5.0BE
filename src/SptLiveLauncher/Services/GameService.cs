@@ -16,9 +16,28 @@ public static class GameService
 {
     private const string GameExe = "EscapeFromTarkov.exe";
 
-    // 与官方启动器 Paths.cs 相同的卸载注册表键
-    private const string BsgUninstallKey = @"Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\EscapeFromTarkov";
+    // 与官方启动器 Paths.cs 相同的卸载注册表键。
+    // 注意：不能再把 Wow6432Node 写进键路径 —— 那是 32 位视图的重定向目录，
+    // 用 RegistryView.Registry32 打开时系统会自动重定向，写进去反而找不到。
+    private const string BsgUninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\EscapeFromTarkov";
     private const string SteamUninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 3932890";
+
+    /// <summary>依次尝试 32/64 位视图，找到第一个存在的卸载键。</summary>
+    private static RegistryKey? OpenUninstallKey(string path)
+    {
+        foreach (var view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+        {
+            try
+            {
+                using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                var key = hklm.OpenSubKey(path);
+                if (key is not null) return key;
+            }
+            catch { /* 某些视图不存在时忽略 */ }
+        }
+
+        return null;
+    }
 
     /// <summary>5.0 BE 与 4.1 的客户端核心 DLL 候选位置（相对游戏根目录）。</summary>
     public static readonly string[] CoreDllCandidates =
@@ -32,17 +51,8 @@ public static class GameService
     {
         if (!OperatingSystem.IsWindows()) return true;
 
-        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
-        {
-            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
-            foreach (var path in new[] { BsgUninstallKey, SteamUninstallKey })
-            {
-                using var key = hklm.OpenSubKey(path);
-                if (key is not null) return true;
-            }
-        }
-
-        return false;
+        return OpenUninstallKey(BsgUninstallKey) is not null
+            || OpenUninstallKey(SteamUninstallKey) is not null;
     }
 
     public static string? GetGameExePath(string gamePath) => Path.Combine(gamePath, GameExe);

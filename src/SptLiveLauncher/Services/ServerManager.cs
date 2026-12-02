@@ -22,12 +22,80 @@ public sealed partial class ServerManager
     /// <summary>最近一行服务端输出（界面上可以直接显示“它在忙什么”）。</summary>
     public string? LastLine { get; private set; }
 
-    /// <summary>true 表示服务端是我们拉起的，退出时需要由我们收尾。</summary>
-    public bool StartedByUs => _process is { HasExited: false };
+    /// <summary>
+    /// true 表示服务端是我们拉起的，退出时需要由我们收尾。
+    /// 除了本次进程内拉起的，还包括上次启动器被强杀后遗留、这次启动时认领回来的那个。
+    /// </summary>
+    public bool StartedByUs => _process is { HasExited: false } || _adoptedPid > 0;
+
+    /// <summary>认领回来的服务端 pid（上次启动器遗留），0 表示没有。</summary>
+    private int _adoptedPid;
+
+    /// <summary>
+    /// 启动器被强杀（任务管理器结束、构建时 taskkill）时收尾逻辑不会执行，
+    /// 它拉起的服务端会变成孤儿一直占着端口。这里把 pid 落盘，下次启动就能认回来。
+    /// </summary>
+    private static void SavePid(int pid)
+    {
+        try { File.WriteAllText(Settings.ServerPidPath, pid.ToString()); }
+        catch { /* 写不进去不影响主流程 */ }
+    }
+
+    private static void ClearPid()
+    {
+        try { if (File.Exists(Settings.ServerPidPath)) File.Delete(Settings.ServerPidPath); }
+        catch { }
+    }
+
+    /// <summary>读回上次遗留的 pid；进程已不存在或不是同一个 exe 时返回 0。</summary>
+    private static int LoadOrphanPid(string serverExe)
+    {
+        try
+        {
+            if (!File.Exists(Settings.ServerPidPath)) return 0;
+            if (!int.TryParse(File.ReadAllText(Settings.ServerPidPath).Trim(), out var pid)) return 0;
+
+            using var p = Process.GetProcessById(pid);
+            if (p.HasExited) return 0;
+
+            // 只认领确实是我们那个服务端 exe，避免 pid 被系统复用后误杀别的程序
+            var path = p.MainModule?.FileName;
+            if (path is null || !string.Equals(Path.GetFileName(path), Path.GetFileName(serverExe),
+                    StringComparison.OrdinalIgnoreCase))
+                return 0;
+
+            return pid;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
 
     public async Task EnsureRunningAsync(SptApi api, string serverExe, IProgress<string> progress,
         CancellationToken ct = default)
     {
+        // 上次启动器被强杀时留下的服务端：先认回来，再判断能不能复用，
+        // 否则「已就绪直接复用」的分支会把孤儿服务端当成别人拉起的，退出时不收尾
+        if (_process is null)
+        {
+            var orphan = LoadOrphanPid(serverExe);
+            if (orphan > 0)
+            {
+                try
+                {
+                    _process = Process.GetProcessById(orphan);
+                    _adoptedPid = orphan;
+                    Log.Info($"接管上次遗留的服务端 pid={orphan}");
+                    ProcessJob.Assign(_process);
+                }
+                catch
+                {
+                    _adoptedPid = 0;
+                }
+            }
+        }
+
         // 已就绪：直接复用，不另起一个
         if (await api.PingAsync(ct))
         {
@@ -36,6 +104,7 @@ public sealed partial class ServerManager
         }
 
         var processName = Path.GetFileNameWithoutExtension(serverExe);
+
         var alreadyBooting = Process.GetProcessesByName(processName).Length > 0;
 
         if (!alreadyBooting)
@@ -56,8 +125,11 @@ public sealed partial class ServerManager
             ct.ThrowIfCancellationRequested();
 
             if (_process is { HasExited: true })
+            {
+                ClearPid();
                 throw new InvalidOperationException(
                     Loc.F("errServerCrashed", _process.ExitCode, Settings.ServerLogPath));
+            }
 
             if (await api.PingAsync(ct)) return;
 
@@ -108,6 +180,8 @@ public sealed partial class ServerManager
         _process.BeginErrorReadLine();
 
         Log.Info($"服务端已启动 pid={_process.Id} exe={serverExe}");
+        SavePid(_process.Id);
+        ProcessJob.Assign(_process);
         progress.Report(Loc.T("startingServer"));
     }
 
@@ -115,8 +189,20 @@ public sealed partial class ServerManager
     {
         try
         {
+            // 本次拉起的：连同子进程一起杀
             if (_process is { HasExited: false })
                 _process.Kill(entireProcessTree: true);
+
+            // 认领回来的：拿不到子进程树，直接结束
+            if (_adoptedPid > 0)
+            {
+                try
+                {
+                    using var p = Process.GetProcessById(_adoptedPid);
+                    if (!p.HasExited) p.Kill(entireProcessTree: true);
+                }
+                catch { }
+            }
         }
         catch
         {
@@ -124,6 +210,8 @@ public sealed partial class ServerManager
         }
         finally
         {
+            _adoptedPid = 0;
+            ClearPid();
             _process?.Dispose();
             _process = null;
 

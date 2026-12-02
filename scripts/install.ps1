@@ -4,10 +4,10 @@
     只写一个自包含目录：<SPT目录>\SPT.LiveLauncher\
     不碰游戏根目录、不碰 SPT_Runtime\SPT_Data、不动任何客户端插件。
 
-    用法：
-        powershell -ExecutionPolicy Bypass -File scripts\install.ps1
-        powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -GamePath "D:\EFT-5.0 BE"
+    用法（-GamePath 必填，脚本不扫描硬盘）：
+        powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -GamePath "<你的游戏目录>"
 
+    也可以先设环境变量 SPT_DIR，再省略 -GamePath。
     卸载：scripts\uninstall.ps1
 #>
 [CmdletBinding()]
@@ -21,24 +21,21 @@ $root = Split-Path -Parent $PSScriptRoot
 if (-not $Source) { $Source = Join-Path $root "install\SPT.LiveLauncher-win-x64" }
 
 # ---------------------------------------------------------------- 定位 SPT 目录
+# 判定标准只看文件本身（SPT_Runtime\SPT.Server.exe），不看目录名。
+# 刻意不做盘符遍历 / 注册表搜索：扫描别人的硬盘容易引起误会，找不到就报错让用户指定。
 function Test-SptDir([string]$p) {
     if (-not $p) { return $false }
     return (Test-Path (Join-Path $p "SPT_Runtime\SPT.Server.exe"))
 }
 
+if (-not $GamePath -and $env:SPT_DIR) { $GamePath = $env:SPT_DIR }
+
 if (-not $GamePath) {
-    # 从当前工作区推：脚本在 <work>\scripts，工作区里没有游戏，所以按常见位置探测
-    $candidates = @()
-    if ($env:SPT_DIR) { $candidates += $env:SPT_DIR }
-    $candidates += (Get-ChildItem "D:\", "C:\", "E:\" -Directory -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -like "*5.0*" -or $_.Name -like "*EFT*" }).FullName
-    foreach ($c in $candidates) {
-        if (Test-SptDir $c) { $GamePath = $c; break }
-    }
+    throw "请用 -GamePath 指定 SPT 5.0 BE 目录（该目录下应有 SPT_Runtime\SPT.Server.exe），例如：-GamePath '<你的游戏目录>'"
 }
 
-if (-not $GamePath -or -not (Test-SptDir $GamePath)) {
-    throw "没有找到 SPT 5.0 BE 目录（需要包含 SPT_Runtime\SPT.Server.exe）。请用 -GamePath 指定，例如 -GamePath 'D:\EFT-5.0 BE'"
+if (-not (Test-SptDir $GamePath)) {
+    throw "目录 '$GamePath' 不像 SPT 5.0 BE 安装目录（缺少 SPT_Runtime\SPT.Server.exe）。请确认路径，或用 -GamePath 重新指定。"
 }
 
 $target = Join-Path $GamePath "SPT.LiveLauncher"

@@ -417,7 +417,11 @@
 
           <StackPanel Spacing="6">
             <TextBlock Text="{DynamicResource L.gamePath}" Classes="muted" FontSize="12" />
-            <TextBox x:Name="GamePathBox" FontSize="15" Watermark="{DynamicResource L.gamePathAuto}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBox Grid.Column="0" x:Name="GamePathBox" FontSize="15" Watermark="{DynamicResource L.gamePathAuto}" />
+              <Button Grid.Column="1" x:Name="BrowseGamePathButton" Classes="link" Content="{DynamicResource L.browse}" FontSize="14" />
+            </Grid>
+            <TextBlock Text="{DynamicResource L.gamePathHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
           </StackPanel>
 
           <!-- 两个开关并排 -->

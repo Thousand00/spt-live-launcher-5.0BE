@@ -4,9 +4,9 @@
     只删除安装时创建的一个目录 <SPT目录>\SPT.LiveLauncher\ 和桌面快捷方式。
     不会碰游戏目录里的其它任何东西（SPT_Runtime、BepInEx、SPT_Data 全部原封不动）。
 
-    用法：
-        powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1
-        powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -GamePath "D:\EFT-5.0 BE" -KeepConfig
+    用法（-GamePath 必填，脚本不扫描硬盘）：
+        powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -GamePath "<你的游戏目录>"
+        powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -GamePath "<你的游戏目录>" -KeepConfig
 #>
 [CmdletBinding()]
 param(
@@ -22,19 +22,14 @@ function Test-SptDir([string]$p) {
     return (Test-Path (Join-Path $p "SPT_Runtime\SPT.Server.exe"))
 }
 
+if (-not $GamePath -and $env:SPT_DIR) { $GamePath = $env:SPT_DIR }
+
 if (-not $GamePath) {
-    $candidates = @()
-    if ($env:SPT_DIR) { $candidates += $env:SPT_DIR }
-    $candidates += (Get-ChildItem "D:\", "C:\", "E:\" -Directory -ErrorAction SilentlyContinue |
-        Where-Object { Test-SptDir $_.FullName }).FullName
-    # 优先挑已经装了启动器的那个目录
-    $installed = $candidates | Where-Object { Test-Path (Join-Path $_ "SPT.LiveLauncher\SPT.LiveLauncher.exe") }
-    if ($installed) { $GamePath = @($installed)[0] }
-    elseif ($candidates) { $GamePath = @($candidates)[0] }
+    throw "请用 -GamePath 指定 SPT 5.0 BE 目录，例如：-GamePath '<你的游戏目录>'"
 }
 
-if (-not $GamePath -or -not (Test-SptDir $GamePath)) {
-    throw "没有找到 SPT 5.0 BE 目录。请用 -GamePath 指定，例如 -GamePath 'D:\EFT-5.0 BE'"
+if (-not (Test-SptDir $GamePath)) {
+    throw "目录 '$GamePath' 不像 SPT 5.0 BE 安装目录（缺少 SPT_Runtime\SPT.Server.exe）。请确认路径，或用 -GamePath 重新指定。"
 }
 
 $target = Join-Path $GamePath "SPT.LiveLauncher"

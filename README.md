@@ -8,19 +8,20 @@
 
 ## 快速开始
 
-已安装在 `D:\EFT-5.0 BE\SPT.LiveLauncher\`，桌面快捷方式「SPT Live Launcher」。
+双击安装目录里的 `SPT.LiveLauncher.exe`（或桌面快捷方式）→ 自动拉起服务端（冷启动约 55 秒，热启动约 7 秒）→ 右上角选账号 → 右下角「进入游戏」。
 
-双击 → 自动拉起服务端（冷启动约 55 秒，热启动约 7 秒）→ 右上角选账号 → 右下角「进入游戏」。
+游戏目录默认取「启动器所在目录的上一级」（正常装在 `<游戏目录>\SPT.LiveLauncher\` 时正好对得上）。对不上就在设置里点「浏览…」选到含 `EscapeFromTarkov.exe` 的那一层。启动器**不扫描硬盘、不遍历盘符、不查注册表找游戏**。
 
 ```powershell
 # 重新构建（输出到 install\SPT.LiveLauncher-win-x64\）
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1
 
 # 安装到游戏目录（只新建 SPT.LiveLauncher 一个子目录）
-powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -GamePath "D:\EFT-5.0 BE"
+# -GamePath 必填：脚本不做任何扫描，路径由你指定
+powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -GamePath "<你的游戏目录>"
 
 # 卸载（只删上面那个目录和桌面快捷方式）
-powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -GamePath "D:\EFT-5.0 BE"
+powershell -ExecutionPolicy Bypass -File scripts\uninstall.ps1 -GamePath "<你的游戏目录>"
 ```
 
 需要 .NET 10 桌面运行时（本机已有 10.0.9 / 10.0.12）。
@@ -81,6 +82,16 @@ spt-live-launcher/
 刻意**不做**官方启动器会做的这些事：删 BattlEye、删 `WinPixEventRuntime.dll`、删 `Uninstall.exe`、写 `*.spt-bak` 备份、跑 `SPT_Data/Launcher/Patches/*.delta` 打补丁。这些都会改动游戏文件，而本机整合包已经打好补丁（`GameAssembly.dll` 与 `.spt-bak` 同为 129803232 字节）。
 
 正版校验也放宽成只记日志、不拦截——BE 整合包玩家的正版可能装在别处，注册表里查不到。
+
+## 服务端生命周期
+
+启动器拉起的 `SPT.Server.exe` 被放进一个 Windows **Job 对象**（`KILL_ON_JOB_CLOSE`），句柄只由启动器持有：
+
+- 正常关窗 → 主动结束服务端，清掉 pid 文件；
+- 启动器**崩溃 / 被任务管理器强杀** → 系统回收句柄，Job 关闭，内核直接杀掉服务端。不会留下后台幽灵进程；
+- 上次遗留的孤儿服务端 → 启动时按 pid 文件认领，同样放进 Job，下次照样收得掉。
+
+只把服务端放进 Job，**不**把启动器自己放进去，否则启动器一死会连带杀掉它拉起的游戏进程。
 
 ## 快速排错
 
