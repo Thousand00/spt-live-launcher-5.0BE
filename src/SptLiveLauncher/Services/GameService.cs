@@ -126,28 +126,33 @@ public static class GameService
 
     /// <summary>
     /// 游戏版本与服务器兼容版本是否对得上（仅当两边都能解析时检查）。
-    /// 例如 server=1.3.5.1.48982 只取后四段 1.3.5.48982 与 exe 的 1.3.5.48982 比较。
+    ///
+    /// 两边段数不一样，必须按语义对齐：
+    ///   · 服务端 core.json 的 compatibleTarkovVersion 是五段，形如 1.3.5.1.48982
+    ///     （主.次.补丁.热修.构建号）；
+    ///   · 游戏 EscapeFromTarkov.exe 的 FileVersion 是四段，形如 1.3.5.48982
+    ///     （主.次.补丁.构建号），没有"热修"那一段。
+    /// 所以能真正对齐的是：前三段全等 + 最后一段（构建号）全等，中间的热修段不参与比较。
+    ///
+    /// 反例（曾经放行过的错误）：exe 1.3.4.48982 对服务端 1.3.5.1.48982，
+    /// 补丁号 4 ≠ 5 必须拦截，不能因为主次相同就放过。
     /// </summary>
     public static bool GameMatchesServer(string? gameVersion, string? serverEftVersion)
     {
         if (string.IsNullOrWhiteSpace(gameVersion) || string.IsNullOrWhiteSpace(serverEftVersion)) return true;
 
-        var server = serverEftVersion.Trim();
+        var sParts = serverEftVersion.Trim().Split('.');
+        var gParts = gameVersion.Trim().Split('.');
 
-        // 5.0 的 compatibleTarkovVersion 是五段 1.3.5.1.48982，而 exe 文件版本是四段 1.3.5.48982：
-        // 第三段是补丁号、两边对不上，真正能对上的是 主版本 + 构建号（这里是 1.3.* 与 48982）。
-        // 注意不能拼成 "1.3.48982" 再去 Contains —— 游戏版本串里它不是连续子串。
-        var sParts = server.Split('.');
-        if (sParts.Length < 4) return string.Equals(server, gameVersion, StringComparison.OrdinalIgnoreCase);
+        // 段数不足 4 时没有构建号可比，退化成整串相等（4.1 若给出四段/三段版本号也能正确处理）
+        if (sParts.Length < 4 || gParts.Length < 4)
+            return string.Equals(NormalizeTriple(serverEftVersion), NormalizeTriple(gameVersion),
+                                  StringComparison.OrdinalIgnoreCase);
 
-        var gParts = gameVersion.Split('.');
-        if (gParts.Length < 3) return false;
+        var sameTriple = gParts[0] == sParts[0] && gParts[1] == sParts[1] && gParts[2] == sParts[2];
+        var sameBuild = string.Equals(gParts[^1], sParts[^1], StringComparison.OrdinalIgnoreCase);
 
-        var serverBuild = sParts[^1];
-        var gameBuild = gParts[^1];
-        var sameMajorMinor = gParts[0] == sParts[0] && gParts[1] == sParts[1];
-
-        return sameMajorMinor && string.Equals(serverBuild, gameBuild, StringComparison.OrdinalIgnoreCase);
+        return sameTriple && sameBuild;
     }
 
     /// <summary>用官方启动器完全相同的参数启动游戏。</summary>

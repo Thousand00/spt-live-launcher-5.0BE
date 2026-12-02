@@ -131,7 +131,6 @@ public partial class MainWindow : Window
 
         UpdateAccount();
         SetServerState(ServerState.Connecting);
-        RunSelfCheck();
 
         Opened += async (_, _) =>
         {
@@ -279,7 +278,6 @@ public partial class MainWindow : Window
         {
             await RefreshAsync();
             SetServerState(ServerState.Online);
-            RunSelfCheck();
         }
         catch (Exception ex)
         {
@@ -681,7 +679,6 @@ public partial class MainWindow : Window
             RefreshLocalizedTexts();
         }
 
-        RunSelfCheck();
 
         if (addressChanged || !_ready)
         {
@@ -708,7 +705,6 @@ public partial class MainWindow : Window
         UpdateAccount();
         UpdatePlayButton();
         ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
-        RunSelfCheck();
 
         _suppressSelection = true;
         ProfileMenuList.ItemsSource = null;
@@ -717,40 +713,6 @@ public partial class MainWindow : Window
         _suppressSelection = false;
 
         if (_api?.HideProfiles == true) HiddenLoginPanel.IsVisible = true;
-    }
-
-    // ---------------------------------------------------------------- 环境自检
-
-    private void RunSelfCheck()
-    {
-        var gamePath = _settings.ResolveGamePath();
-
-        var gameVersion = GameService.GetGameVersion(gamePath);
-        SetCheck(SelfCheckGame, gameVersion is not null ? $"游戏 {gameVersion}" : Loc.T("gameNotFound"), gameVersion is not null);
-
-        var coreDll = GameService.FindCoreDll(gamePath, _settings.ClientCoreDll);
-        if (coreDll is null)
-            SetCheck(SelfCheckCore, $"客户端核心 DLL 缺失（{CoreDllCandidatesDisplay()}）", false);
-        else
-            SetCheck(SelfCheckCore, $"客户端 {Path.GetFileName(coreDll)} {FileVersion(coreDll)}", true);
-
-        var serverExe = _settings.ResolveServerExe();
-        SetCheck(SelfCheckServer, File.Exists(serverExe) ? $"服务端 {Path.GetFileName(serverExe)}" : $"服务端缺失 {serverExe}", File.Exists(serverExe));
-    }
-
-    private static string CoreDllCandidatesDisplay() =>
-        GameService.CoreDllCandidates.First();
-
-    private static string FileVersion(string path)
-    {
-        try { return FileVersionInfo.GetVersionInfo(path).FileVersion ?? "?"; }
-        catch { return "?"; }
-    }
-
-    private static void SetCheck(TextBlock target, string text, bool ok)
-    {
-        target.Text = (ok ? "✔ " : "✖ ") + text;
-        target.Foreground = new SolidColorBrush(Color.Parse(ok ? "#8FBF7F" : "#D2462F"));
     }
 
     // ---------------------------------------------------------------- 界面状态
