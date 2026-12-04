@@ -1,6 +1,6 @@
 # SPT Live Launcher — 5.0 BE 移植版
 
-把 [spt-live-launcher](https://github.com/ZhsSHBear/spt-live-launcher)（原作者 ZhsSHBear）从 **SPT 4.1** 移植到 **SPT 5.0 BE**（Tushonka 整合包，EFT `1.3.5.1.48982`，2026-11-29 版）。
+把 [spt-live-launcher.](https://github.com/ZhsSHBear/spt-live-launcher.)（原作者 ZhsSHBear）从 **SPT 4.1** 移植到 **SPT 5.0 BE**（Tushonka 整合包，EFT `1.3.5.1.48982`，2026-11-29 版）。
 
 一个独立的桌面启动器：自动拉起 `SPT.Server.exe`、列出账号、一键进游戏。不用先开服务端再开官方启动器。
 
