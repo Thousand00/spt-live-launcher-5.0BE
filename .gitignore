@@ -23,3 +23,6 @@ Thumbs.db
 .idea/
 *.user
 dist/
+
+# 旧版本本地备份（不入库）
+backup/
