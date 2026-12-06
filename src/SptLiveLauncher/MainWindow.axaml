@@ -418,15 +418,13 @@
               <Border>
                 <Border.Background>
                   <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Offset="0" Color="#1D63D8" />
+                    <GradientStop Offset="0" Color="#2A1515" />
                     <GradientStop Offset="1" Color="#121314" />
                   </LinearGradientBrush>
                 </Border.Background>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
-                  <Image Source="avares://SptLiveLauncher/assets/oddba_logo_icon.png" Width="84" Height="84"
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Image Source="avares://SptLiveLauncher/assets/oddba-banner.png" Width="176"
                          HorizontalAlignment="Center" />
-                  <TextBlock Text="ODDBA" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
-                             HorizontalAlignment="Center" />
                 </StackPanel>
               </Border>
               <Grid Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,*,Auto">

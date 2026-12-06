@@ -41,8 +41,8 @@
     <AvaloniaResource Include="assets\logo.png" Condition="Exists('assets\logo.png')" />
     <!-- 白色半透明士兵剪影，单文件发布时随程序集一起打包 -->
     <AvaloniaResource Include="assets\play-soldier.png" Condition="Exists('assets\play-soldier.png')" />
-    <!-- ODDBA 社区卡片图标 -->
-    <AvaloniaResource Include="assets\oddba_logo_icon.png" />
+    <!-- ODDBA 社区卡片横幅 -->
+    <AvaloniaResource Include="assets\oddba-banner.png" />
   </ItemGroup>
 
 </Project>
