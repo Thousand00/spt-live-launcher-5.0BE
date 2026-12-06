@@ -545,17 +545,35 @@
               <Button x:Name="PlayButton" Grid.Column="1" Classes="play" IsEnabled="False"
                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <Grid>
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                  </Grid.ColumnDefinitions>
-                  <!-- 士兵剪影：纯 XAML 几何图形（头盔 + 肩背），不依赖外部图片 -->
-                  <Path Grid.Column="0" Width="34" Height="34" Stretch="Uniform"
-                        Margin="0,0,12,0" VerticalAlignment="Center"
-                        Fill="#AAFFFFFF"
-                        Data="M17,2 C11,2 7,6 7,11 L7,13 L5,13 L5,17 L7,17 L7,19 C4,20 2,23 1,27 L1,32 L33,32 L33,27 C32,23 30,20 27,19 L27,17 L29,17 L29,13 L27,13 L27,11 C27,6 23,2 17,2 Z M17,6 C20,6 22,8 22,11 C22,14 20,16 17,16 C14,16 12,14 12,11 C12,8 14,6 17,6 Z" />
-                  <TextBlock x:Name="PlayLabel" Grid.Column="1" HorizontalAlignment="Center"
-                             VerticalAlignment="Center" Text="" />
+                  <!-- 底层：主题渐变（沿用我们的橙色） -->
+                  <Border CornerRadius="12">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                        <GradientStop Offset="0" Color="#E2652B" />
+                        <GradientStop Offset="1" Color="#C4501E" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <!-- 地面：底部压暗 -->
+                  <Border CornerRadius="12">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0.68" Color="#00000000" />
+                        <GradientStop Offset="1" Color="#33000000" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <!-- 士兵剪影：取自上游 play-soldier.png，贴底左对齐、半透明 -->
+                  <Image Source="avares://SPT.LiveLauncher/assets/play-soldier.png" Height="74" Stretch="Uniform"
+                         HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                         Margin="22,0,0,-2" Opacity="0.32" />
+                  <TextBlock x:Name="PlayLabel" HorizontalAlignment="Center"
+                             VerticalAlignment="Center" Text="" FontSize="34"
+                             FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,2">
+                    <TextBlock.Effect>
+                      <DropShadowEffect OffsetX="0" OffsetY="1" BlurRadius="0" Color="#B3FFFFFF" />
+                    </TextBlock.Effect>
+                  </TextBlock>
                 </Grid>
               </Button>
             </Grid>
