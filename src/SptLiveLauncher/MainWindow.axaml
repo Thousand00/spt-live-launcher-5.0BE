@@ -411,7 +411,7 @@
                   HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MinWidth="420">
         <!-- 首页三张卡片（上游样式） -->
         <UniformGrid x:Name="HomePanel" Columns="3" Margin="0,14,0,0"
-                     HorizontalAlignment="Center" VerticalAlignment="Center">
+                     Width="1150" HorizontalAlignment="Center" VerticalAlignment="Center">
           <!-- ODDBA 中文社区 -->
           <Button x:Name="ForgeCard" Classes="card" Margin="0,0,18,0">
             <Grid RowDefinitions="150,*">
