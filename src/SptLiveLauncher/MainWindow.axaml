@@ -245,8 +245,9 @@
     </Style>
   </Window.Styles>
 
-  <!-- 圆角外壳：窗口本体透明，只有圆角内部绘制底色，四角自然透出 -->
-  <Border CornerRadius="14" ClipToBounds="True" Background="#0D0E0F">
+  <!-- 圆角外壳：窗口本体透明，只有圆角内部绘制底色，四角自然透出；白色细描边模拟系统窗口边框 -->
+  <Border CornerRadius="14" ClipToBounds="True" Background="#0D0E0F"
+          BorderBrush="#59FFFFFF" BorderThickness="1">
   <Grid>
   <Grid RowDefinitions="*,Auto">
     <!-- 顶部不再占用一条标题栏：窗口按钮浮在主区右上角，其余靠拖拽侧栏空白处移动窗口 -->
