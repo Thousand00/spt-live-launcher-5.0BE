@@ -77,13 +77,10 @@ public partial class MainWindow : Window
         SystemDecorations = SystemDecorations.None;
         LoadCustomImages();
 
-        // 卡片是纯 XAML 占位，文案需在构造期填一次（之后切语言由 RefreshLocalizedTexts 刷新）
-        ForgeCardTitle.Text = Loc.T("forgeCard");
-        ForgeCardHint.Text = Loc.T("forgeCardHint");
-        ProfileCardTitle.Text = Loc.T("profileCard");
-        ProfileCardHint.Text = Loc.T("profileCardHint");
-        GithubCardTitle.Text = Loc.T("githubCard");
-        GithubCardHint.Text = Loc.T("githubCardHint");
+        // 首页卡片：Forge/GitHub 点击打开网页，存档卡点击弹出账号菜单
+        ForgeCard.Click += (_, _) => OpenUrl("https://sp-mod.com/");
+        GithubCard.Click += (_, _) => OpenUrl("https://github.com/ZhsSHBear/spt-live-launcher./releases");
+        ProfileCard.Click += (_, _) => AccountButton.Flyout?.ShowAt(AccountButton);
         OpenErrorLogButton.Content = Loc.T("openErrorLog");
 
         // 窗口变窄时收起左下角的大字 logo，把宽度让给版本信息，避免文字被截成一截。
@@ -194,8 +191,6 @@ public partial class MainWindow : Window
             if (_closing) return;
 
             _ready = true;
-            SelectedProfileName.Text = _current?.DisplayName ?? Loc.T("noProfile");
-            SelectedProfileMeta.Text = _current?.Subtitle ?? "";
             ShowOnlineState();
             Log.Info($"初始化完成：服务端 {_serverVersion} / EFT {_eftVersion} / 账号 {_profiles.Count} 个 / hideProfiles={_api.HideProfiles}");
             SetServerState(ServerState.Online);
@@ -307,8 +302,6 @@ public partial class MainWindow : Window
             _settings.Save();
         }
 
-        SelectedProfileName.Text = profile?.DisplayName ?? Loc.T("noProfile");
-        SelectedProfileMeta.Text = profile?.Subtitle ?? "";
         UpdateAccount();
         UpdatePlayButton();
     }
@@ -318,8 +311,7 @@ public partial class MainWindow : Window
         AccountName.Text = _current?.DisplayName ?? Loc.T("noProfile");
         AvatarText.Text = _current?.Initial ?? "?";
 
-        // 正版启动器底部有「游戏版」一行，这里跟当前选中的账号走
-        GameEditionText.Text = string.IsNullOrWhiteSpace(_current?.Edition) ? "—" : _current!.Edition;
+        UpdateProfileCard();
     }
 
     private void SetServerState(ServerState state)
@@ -720,12 +712,6 @@ public partial class MainWindow : Window
         UpdateAccount();
         UpdatePlayButton();
         RefreshCardVisibility();
-        ForgeCardTitle.Text = Loc.T("forgeCard");
-        ForgeCardHint.Text = Loc.T("forgeCardHint");
-        ProfileCardTitle.Text = Loc.T("profileCard");
-        ProfileCardHint.Text = Loc.T("profileCardHint");
-        GithubCardTitle.Text = Loc.T("githubCard");
-        GithubCardHint.Text = Loc.T("githubCardHint");
         OpenErrorLogButton.Content = Loc.T("openErrorLog");
         ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
         FillThemeBox();
@@ -782,12 +768,45 @@ public partial class MainWindow : Window
         UpdatePlayButton();
     }
 
-    /// <summary>首页三张占位卡片的开关。</summary>
+    /// <summary>首页卡片开关；隐藏后剩余卡片等宽铺开。</summary>
     private void RefreshCardVisibility()
     {
         ForgeCard.IsVisible = _settings.ShowForgeCard;
         ProfileCard.IsVisible = _settings.ShowProfileCard;
         GithubCard.IsVisible = _settings.ShowGithubCard;
+
+        var visible = new Control[] { ForgeCard, ProfileCard, GithubCard }.Where(c => c.IsVisible).ToList();
+        for (var i = 0; i < visible.Count; i++)
+            visible[i].Margin = i < visible.Count - 1
+                ? new Avalonia.Thickness(0, 0, 18, 0) : new Avalonia.Thickness(0);
+
+        HomePanel.ColumnDefinitions.Clear();
+        for (var i = 0; i < Math.Max(1, visible.Count); i++)
+            HomePanel.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+    }
+
+    /// <summary>把当前账号填进存档卡（上游 ProfileCard 行为）。</summary>
+    private void UpdateProfileCard()
+    {
+        ProfileCardInitial.Text = _current?.Initial ?? "?";
+        ProfileCardSide.Text = _current?.SideLabel ?? "";
+        ProfileCardName.Text = _current?.DisplayName ?? Loc.T("cardProfileEmpty");
+        ProfileCardSub.Text = _current is null ? Loc.T("cardProfileTitle") : $"{_current.Subtitle}  ·  {_current.Edition}";
+        var progress = _current?.HasCharacter == true ? _current.LevelProgress : 0;
+        ProfileCardXpBar.Value = progress * 100;
+        ProfileCardXp.Text = _current?.HasCharacter == true ? Loc.F("cardProfileXp", (int)(progress * 100)) : "";
+    }
+
+    private void OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"无法打开链接 {url}: {ex.Message}");
+        }
     }
 
     private void SetStatus(string? text)

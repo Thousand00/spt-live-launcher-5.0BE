@@ -180,6 +180,53 @@
       <Setter Property="Opacity" Value="0.45" />
     </Style>
 
+    <!-- 首页卡片（上游样式） -->
+    <Style Selector="Button.card">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Height" Value="320" />
+      <Setter Property="Background" Value="#E6131415" />
+      <Setter Property="BorderBrush" Value="#2B2E2F" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.card:pointerover">
+      <Setter Property="RenderTransform" Value="translateY(-4px)" />
+    </Style>
+    <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F0171819" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Button.card:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F01C1E1F" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="Foreground" Value="#ECEAE1" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.cardText">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="#8C8A82" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="TextBlock.cardArrow">
+      <Setter Property="Text" Value="»" />
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="Foreground" Value="#C9C7BF" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+
     <!-- 弹层（新建账号 / 设置 / 错误） -->
     <Style Selector="Border.modal">
       <Setter Property="Background" Value="#F0151718" />
@@ -359,71 +406,97 @@
            主区域改为大字显示当前选择，避免中间大片空白） -->
       <StackPanel x:Name="OnlinePanel" Grid.Row="1" IsVisible="False"
                   HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MinWidth="420">
-        <TextBlock x:Name="SelectedProfileName" FontSize="52" FontWeight="Black" Foreground="#ECEAE1"
-                   HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="620" />
-        <TextBlock x:Name="SelectedProfileMeta" FontSize="17" Classes="muted"
-                   HorizontalAlignment="Center" />
+        <!-- 首页三张卡片（上游样式） -->
+        <Grid x:Name="HomePanel" ColumnDefinitions="Auto,Auto,Auto" Margin="0,14,0,0"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+          <!-- SPT Forge -->
+          <Button x:Name="ForgeCard" Classes="card" Margin="0,0,18,0">
+            <Grid RowDefinitions="150,*">
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Offset="0" Color="{DynamicResource T.CardTop}" />
+                    <GradientStop Offset="1" Color="#121314" />
+                  </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                  <TextBlock Text="⚒" FontSize="56" Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center" />
+                  <TextBlock Text="SPT FORGE" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
+                             HorizontalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Grid Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,*,Auto">
+                <TextBlock Classes="cardTitle" Text="{DynamicResource L.cardForgeTitle}" />
+                <TextBlock Grid.Row="1" Classes="cardText" Text="{DynamicResource L.cardForgeText}" />
+                <TextBlock Grid.Row="2" Classes="cardArrow" />
+              </Grid>
+            </Grid>
+          </Button>
 
-        <!-- 首页三张占位卡片：纯占位，不接真实 Forge / 档案 / GitHub 数据 -->
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
-                      HorizontalAlignment="Center" MaxWidth="900" Margin="0,14,0,0">
-          <StackPanel Orientation="Horizontal" Spacing="16">
-            <Border x:Name="ForgeCard" Width="264" MinHeight="112" CornerRadius="8"
-                    BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop}" />
-                  <GradientStop Offset="1" Color="#121314" />
-                </LinearGradientBrush>
-              </Border.Background>
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="⚒" FontSize="30" Foreground="{DynamicResource T.Accent}" VerticalAlignment="Center" />
-                <StackPanel VerticalAlignment="Center" Spacing="4">
-                  <TextBlock x:Name="ForgeCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
-                             TextTrimming="CharacterEllipsis" />
-                  <TextBlock x:Name="ForgeCardHint" Classes="muted" FontSize="12" TextWrapping="Wrap"
-                             MaxWidth="190" />
+          <!-- 当前存档 -->
+          <Button x:Name="ProfileCard" Classes="card" Margin="0,0,18,0">
+            <Grid RowDefinitions="150,*">
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Offset="0" Color="{DynamicResource T.CardTop2}" />
+                    <GradientStop Offset="1" Color="#131414" />
+                  </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                  <Border Width="74" Height="74" CornerRadius="4" HorizontalAlignment="Center">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="{DynamicResource T.TileTop}" />
+                        <GradientStop Offset="1" Color="{DynamicResource T.TileBottom}" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock x:Name="ProfileCardInitial" Text="?" FontSize="34" FontWeight="Black"
+                               Foreground="#2A2A24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <TextBlock x:Name="ProfileCardSide" Classes="accent" FontSize="13" FontWeight="SemiBold"
+                             HorizontalAlignment="Center" />
                 </StackPanel>
-              </StackPanel>
-            </Border>
-            <Border x:Name="ProfileCard" Width="264" MinHeight="112" CornerRadius="8"
-                    BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop2}" />
-                  <GradientStop Offset="1" Color="#131414" />
-                </LinearGradientBrush>
-              </Border.Background>
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="◉" FontSize="30" Foreground="{DynamicResource T.Accent}" VerticalAlignment="Center" />
-                <StackPanel VerticalAlignment="Center" Spacing="4">
-                  <TextBlock x:Name="ProfileCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
-                             TextTrimming="CharacterEllipsis" />
-                  <TextBlock x:Name="ProfileCardHint" Classes="muted" FontSize="12" TextWrapping="Wrap"
-                             MaxWidth="190" />
+              </Border>
+              <Grid Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,Auto,Auto,*,Auto">
+                <TextBlock x:Name="ProfileCardName" Classes="cardTitle" />
+                <TextBlock x:Name="ProfileCardSub" Grid.Row="1" Classes="cardText" TextWrapping="NoWrap"
+                           TextTrimming="CharacterEllipsis" />
+                <StackPanel Grid.Row="2" Spacing="5" Margin="0,10,0,0">
+                  <ProgressBar x:Name="ProfileCardXpBar" Height="4" MinHeight="4" Minimum="0" Maximum="100"
+                               Foreground="{DynamicResource T.Accent}" Background="#2A2C2D" CornerRadius="2" />
+                  <TextBlock x:Name="ProfileCardXp" Classes="muted" FontSize="12" />
                 </StackPanel>
-              </StackPanel>
-            </Border>
-            <Border x:Name="GithubCard" Width="264" MinHeight="112" CornerRadius="8"
-                    BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop2}" />
-                  <GradientStop Offset="1" Color="#131414" />
-                </LinearGradientBrush>
-              </Border.Background>
-              <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="◆" FontSize="30" Foreground="{DynamicResource T.Accent}" VerticalAlignment="Center" />
-                <StackPanel VerticalAlignment="Center" Spacing="4">
-                  <TextBlock x:Name="GithubCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
-                             TextTrimming="CharacterEllipsis" />
-                  <TextBlock x:Name="GithubCardHint" Classes="muted" FontSize="12" TextWrapping="Wrap"
-                             MaxWidth="190" />
+                <TextBlock Grid.Row="4" Classes="cardArrow" />
+              </Grid>
+            </Grid>
+          </Button>
+
+          <!-- GitHub -->
+          <Button x:Name="GithubCard" Classes="card">
+            <Grid RowDefinitions="150,*">
+              <Border>
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Offset="0" Color="#24272C" />
+                    <GradientStop Offset="1" Color="#121314" />
+                  </LinearGradientBrush>
+                </Border.Background>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                  <TextBlock Text="&lt;/&gt;" FontFamily="Consolas" FontSize="50" FontWeight="Bold"
+                             Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center" />
+                  <TextBlock Text="GITHUB" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
+                             HorizontalAlignment="Center" />
                 </StackPanel>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
+              </Border>
+              <Grid Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,*,Auto">
+                <TextBlock Classes="cardTitle" Text="{DynamicResource L.cardGithubTitle}" />
+                <TextBlock Grid.Row="1" Classes="cardText" Text="{DynamicResource L.cardGithubText}" />
+                <TextBlock Grid.Row="2" Classes="cardArrow" />
+              </Grid>
+            </Grid>
+          </Button>
+        </Grid>
 
         <TextBlock Text="{DynamicResource L.onlineHint}" Classes="muted" FontSize="13" HorizontalAlignment="Center"
                    Margin="0,12,0,0" />
@@ -462,7 +535,8 @@
       </Border>
 
       <!-- 设置 -->
-      <Border x:Name="SettingsPanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="600">
+      <Border x:Name="SettingsPanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="600" MaxHeight="600">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="10">
           <TextBlock Text="{DynamicResource L.settingsTitle}" FontSize="22" FontWeight="Bold" Foreground="#E8E6DD"
                      Margin="0,0,0,2" />
@@ -511,6 +585,7 @@
                     Content="{DynamicResource L.save}" />
           </Grid>
         </StackPanel>
+        </ScrollViewer>
       </Border>
 
       <!-- ============ 底部 ============ -->
@@ -540,11 +615,6 @@
                 <Grid ColumnDefinitions="Auto,*">
                   <TextBlock Grid.Column="0" Text="{DynamicResource L.gameVersion}" Classes="label" FontSize="16" Margin="0,0,6,0" />
                   <TextBlock Grid.Column="1" x:Name="GameVersionText" Classes="muted" FontSize="16" Text="—"
-                             TextTrimming="CharacterEllipsis" />
-                </Grid>
-                <Grid ColumnDefinitions="Auto,*">
-                  <TextBlock Grid.Column="0" Text="{DynamicResource L.gameEdition}" Classes="label" FontSize="16" Margin="0,0,6,0" />
-                  <TextBlock Grid.Column="1" x:Name="GameEditionText" Classes="muted" FontSize="16" Text="—"
                              TextTrimming="CharacterEllipsis" />
                 </Grid>
                 <Grid ColumnDefinitions="Auto,*">
