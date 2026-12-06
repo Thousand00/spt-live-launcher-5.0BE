@@ -39,27 +39,10 @@ public partial class MainWindow : Window
     private void OnTitleBarPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-
-        // 双击标题栏 = 最大化/还原
-        if (e.ClickCount == 2)
-        {
-            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-            return;
-        }
-
-        if (WindowState == WindowState.Maximized && sender is Control c)
-        {
-            // 最大化状态下拖动会失效，先还原再交给系统
-            WindowState = WindowState.Normal;
-        }
-
         BeginMoveDrag(e);
     }
 
     private void OnWindowMinimize(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-
-    private void OnWindowMaximize(object? sender, RoutedEventArgs e) =>
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
     /// <summary>无边框窗口：让点击穿透到窗口本身去处理缩放（盖子层只是命中区，窗口内容在下面）。</summary>
     private void OnEdgePointerPressed(object? sender, PointerPressedEventArgs e)
@@ -86,13 +69,22 @@ public partial class MainWindow : Window
         BeginResizeDrag(dir.Value, e);
     }
 
-    private void OnWindowClose(object? sender, RoutedEventArgs e) => Close();
+    private void OnWindowClose(object? sender, RoutedEventArgs e) => HideToTray();
 
     public MainWindow()
     {
         InitializeComponent();
         SystemDecorations = SystemDecorations.None;
         LoadCustomImages();
+
+        // 卡片是纯 XAML 占位，文案需在构造期填一次（之后切语言由 RefreshLocalizedTexts 刷新）
+        ForgeCardTitle.Text = Loc.T("forgeCard");
+        ForgeCardHint.Text = Loc.T("forgeCardHint");
+        ProfileCardTitle.Text = Loc.T("profileCard");
+        ProfileCardHint.Text = Loc.T("profileCardHint");
+        GithubCardTitle.Text = Loc.T("githubCard");
+        GithubCardHint.Text = Loc.T("githubCardHint");
+        OpenErrorLogButton.Content = Loc.T("openErrorLog");
 
         // 窗口变窄时收起左下角的大字 logo，把宽度让给版本信息，避免文字被截成一截。
         // 有自定义图片 logo 时只收图片，文字版自始至终都不出现。
@@ -121,6 +113,7 @@ public partial class MainWindow : Window
         RefreshButton.Click += async (_, _) => await RefreshSafeAsync();
         OpenGameFolderButton.Click += (_, _) => OpenPath(_settings.ResolveGamePath());
         OpenLogButton.Click += (_, _) => OpenTextFile(Settings.ServerLogPath);
+        OpenErrorLogButton.Click += (_, _) => OpenTextFile(Settings.ErrorLogPath);
 
         CancelCreateButton.Click += (_, _) => ShowMain();
         ConfirmCreateButton.Click += async (_, _) => await CreateProfileAsync();
@@ -355,7 +348,7 @@ public partial class MainWindow : Window
     private void OnMenuClose(object? sender, RoutedEventArgs e)
     {
         AccountButton.Flyout?.Hide();
-        Close();
+        ExitApp();
     }
 
     /// <summary>5.0 隐身模式：用登录名进入。</summary>
@@ -550,6 +543,7 @@ public partial class MainWindow : Window
             ?? _editions.Keys.FirstOrDefault();
 
         HideOverlays();
+        ModalBackdrop.IsVisible = true;
         CreatePanel.IsVisible = true;
         UsernameBox.Focus();
     }
@@ -651,8 +645,12 @@ public partial class MainWindow : Window
         GamePathBox.Text = _settings.GamePath ?? "";
         MinimizeBox.IsChecked = _settings.MinimizeOnLaunch;
         StopServerBox.IsChecked = _settings.StopServerOnExit;
+        ForgeCardBox.IsChecked = _settings.ShowForgeCard;
+        ProfileCardBox.IsChecked = _settings.ShowProfileCard;
+        GithubCardBox.IsChecked = _settings.ShowGithubCard;
 
         HideOverlays();
+        ModalBackdrop.IsVisible = true;
         SettingsPanel.IsVisible = true;
     }
 
@@ -672,6 +670,9 @@ public partial class MainWindow : Window
         _settings.GamePath = gamePath;
         _settings.MinimizeOnLaunch = MinimizeBox.IsChecked == true;
         _settings.StopServerOnExit = StopServerBox.IsChecked == true;
+        _settings.ShowForgeCard = ForgeCardBox.IsChecked == true;
+        _settings.ShowProfileCard = ProfileCardBox.IsChecked == true;
+        _settings.ShowGithubCard = GithubCardBox.IsChecked == true;
         _settings.Save();
 
         if (languageChanged)
@@ -705,6 +706,14 @@ public partial class MainWindow : Window
         SetServerState(_serverState);
         UpdateAccount();
         UpdatePlayButton();
+        RefreshCardVisibility();
+        ForgeCardTitle.Text = Loc.T("forgeCard");
+        ForgeCardHint.Text = Loc.T("forgeCardHint");
+        ProfileCardTitle.Text = Loc.T("profileCard");
+        ProfileCardHint.Text = Loc.T("profileCardHint");
+        GithubCardTitle.Text = Loc.T("githubCard");
+        GithubCardHint.Text = Loc.T("githubCardHint");
+        OpenErrorLogButton.Content = Loc.T("openErrorLog");
         ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
 
         _suppressSelection = true;
@@ -722,6 +731,7 @@ public partial class MainWindow : Window
     {
         LoadingPanel.IsVisible = ErrorPanel.IsVisible = CreatePanel.IsVisible = SettingsPanel.IsVisible = false;
         OnlinePanel.IsVisible = false;
+        ModalBackdrop.IsVisible = false;
     }
 
     private void ShowLoading(string title)
@@ -737,8 +747,10 @@ public partial class MainWindow : Window
         HideOverlays();
         _lastError = text;
         ErrorText.Text = text;
+        ModalBackdrop.IsVisible = true;
         ErrorPanel.IsVisible = true;
         UpdatePlayButton();
+        Log.ErrorToUser(text);
     }
 
     private void ShowMain()
@@ -752,7 +764,16 @@ public partial class MainWindow : Window
     private void ShowOnlineState()
     {
         OnlinePanel.IsVisible = true;
+        RefreshCardVisibility();
         UpdatePlayButton();
+    }
+
+    /// <summary>首页三张占位卡片的开关。</summary>
+    private void RefreshCardVisibility()
+    {
+        ForgeCard.IsVisible = _settings.ShowForgeCard;
+        ProfileCard.IsVisible = _settings.ShowProfileCard;
+        GithubCard.IsVisible = _settings.ShowGithubCard;
     }
 
     private void SetStatus(string? text)
@@ -763,7 +784,9 @@ public partial class MainWindow : Window
 
     private void UpdatePlayButton()
     {
-        PlayButton.Content = Loc.T(_gameRunning ? "inGame" : "play");
+        // 按钮内容在 XAML 里是「士兵剪影 + PlayLabel」的 Grid，不能再覆盖 Content，
+        // 否则剪影会被冲掉；只更新标签文字即可。
+        PlayLabel.Text = Loc.T(_gameRunning ? "inGame" : "play");
         PlayButton.IsEnabled = _ready && !_busy && _current is not null;
     }
 

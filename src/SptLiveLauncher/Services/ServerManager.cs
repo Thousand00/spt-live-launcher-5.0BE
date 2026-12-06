@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
+using SptLauncher;
 
 namespace SptLauncher.Services;
 
@@ -18,9 +19,13 @@ public sealed partial class ServerManager
 
     private Process? _process;
     private StreamWriter? _log;
+    private readonly Settings _settings = Settings.Load();
 
     /// <summary>最近一行服务端输出（界面上可以直接显示“它在忙什么”）。</summary>
     public string? LastLine { get; private set; }
+
+    /// <summary>最近一次 ping 失败的信息（含进程与地址，供卡死诊断展示）。</summary>
+    public string? LastPingError { get; private set; }
 
     /// <summary>
     /// true 表示服务端是我们拉起的，退出时需要由我们收尾。
@@ -97,7 +102,7 @@ public sealed partial class ServerManager
         }
 
         // 已就绪：直接复用，不另起一个
-        if (await api.PingAsync(ct))
+        if (await PingAsync(api, ct))
         {
             progress.Report(Loc.T("serverAlreadyRunning"));
             return;
@@ -131,12 +136,52 @@ public sealed partial class ServerManager
                     Loc.F("errServerCrashed", _process.ExitCode, Settings.ServerLogPath));
             }
 
-            if (await api.PingAsync(ct)) return;
+            if (await PingAsync(api, ct)) return;
 
             await Task.Delay(1000, ct);
         }
 
-        throw new TimeoutException(Loc.F("errServerTimeout", (int)StartupTimeout.TotalMinutes, Settings.ServerLogPath));
+        var tail = ReadServerLogTail();
+
+        // 已有服务端进程却始终 ping 不通：多半是上次残留进程占着端口，给出针对性诊断
+        if (alreadyBooting)
+            throw new TimeoutException(
+                Loc.F("errServerStuck", processName, _settings.ServerAddress, Settings.ServerLogPath)
+                + "\n" + Loc.F("serverLogTail", tail));
+
+        throw new TimeoutException(
+            Loc.F("errServerTimeout", (int)StartupTimeout.TotalMinutes, Settings.ServerLogPath)
+            + "\n" + Loc.F("serverLogTail", tail));
+    }
+
+    /// <summary>包一层 ping：失败时把异常信息记到 LastPingError，便于卡死诊断。</summary>
+    private async Task<bool> PingAsync(SptApi api, CancellationToken ct)
+    {
+        try
+        {
+            if (await api.PingAsync(ct)) return true;
+            LastPingError = $"ping 无响应（地址 {_settings.ServerAddress}）";
+            return false;
+        }
+        catch (Exception ex)
+        {
+            LastPingError = ex.ToString();
+            return false;
+        }
+    }
+
+    /// <summary>服务端日志尾部最后 25 行，读不到返回空串。</summary>
+    private static string ReadServerLogTail()
+    {
+        try
+        {
+            if (!File.Exists(Settings.ServerLogPath)) return "";
+            return string.Join("\n", File.ReadLines(Settings.ServerLogPath).TakeLast(25));
+        }
+        catch
+        {
+            return "";
+        }
     }
 
     private void Start(string serverExe, IProgress<string> progress)

@@ -17,8 +17,21 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow();
-            window.Closing += (_, _) => window.OnClosingCleanup();
+            window.SetupTrayIcon();
+            window.Closing += (_, e) =>
+            {
+                if (!window.ExitRequested)
+                {
+                    e.Cancel = true;
+                    window.HideToTray();
+                    return;
+                }
+
+                window.DisposeTray();
+                window.OnClosingCleanup();
+            };
             desktop.MainWindow = window;
+            SingleInstance.StartListening(() => window.ShowFromTray());
         }
 
         base.OnFrameworkInitializationCompleted();

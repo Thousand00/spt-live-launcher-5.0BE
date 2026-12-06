@@ -7,6 +7,13 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // 单实例：已有实例时唤醒它的窗口后直接退出，不启动第二套界面/服务端。
+        if (!SingleInstance.TryAcquire(out var activateExisting))
+        {
+            activateExisting?.Invoke();
+            return 0;
+        }
+
         try
         {
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);

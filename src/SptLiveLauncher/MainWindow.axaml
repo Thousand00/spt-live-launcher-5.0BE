@@ -6,7 +6,7 @@
         Width="1320" Height="780" MinWidth="1120" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Icon="/assets/icon/app-256.png"
-        Background="#0D0E0F">
+        Background="Transparent">
 
   <Window.Styles>
     <Style Selector="TextBlock">
@@ -148,33 +148,39 @@
     <Style Selector="Button.play">
       <Setter Property="MinWidth" Value="190" />
       <Setter Property="MinHeight" Value="66" />
-      <Setter Property="Padding" Value="22,0" />
+      <Setter Property="Padding" Value="18,0" />
       <Setter Property="FontSize" Value="28" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#3A3A33" />
-      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Foreground" Value="#2A241F" />
+      <Setter Property="CornerRadius" Value="12" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#E9E5CB" />
-          <GradientStop Offset="1" Color="#A9A27F" />
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Offset="0" Color="#E2652B" />
+          <GradientStop Offset="1" Color="#C4501E" />
         </LinearGradientBrush>
       </Setter>
     </Style>
     <Style Selector="Button.play:pointerover /template/ ContentPresenter">
       <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#F6F2D9" />
-          <GradientStop Offset="1" Color="#BDB590" />
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Offset="0" Color="#F07C3A" />
+          <GradientStop Offset="1" Color="#D45D24" />
         </LinearGradientBrush>
       </Setter>
-      <Setter Property="Foreground" Value="#26261F" />
+      <Setter Property="Foreground" Value="#1E1A17" />
     </Style>
     <Style Selector="Button.play:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3B3A33" />
-      <Setter Property="Foreground" Value="#6E6C62" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Offset="0" Color="#4A4641" />
+          <GradientStop Offset="1" Color="#37342F" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="Opacity" Value="0.55" />
+      <Setter Property="Foreground" Value="#8E8B84" />
     </Style>
 
     <!-- 弹层（新建账号 / 设置 / 错误） -->
@@ -195,6 +201,8 @@
     </Style>
   </Window.Styles>
 
+  <!-- 圆角外壳：窗口本体透明，只有圆角内部绘制底色，四角自然透出 -->
+  <Border CornerRadius="14" ClipToBounds="True" Background="#0D0E0F">
   <Grid>
   <Grid RowDefinitions="*,Auto">
     <!-- 顶部不再占用一条标题栏：窗口按钮浮在主区右上角，其余靠拖拽侧栏空白处移动窗口 -->
@@ -249,6 +257,10 @@
           </LinearGradientBrush>
         </Border.Background>
       </Border>
+
+      <!-- 模态弹窗半透明遮罩：盖住主内容，但位于 Error/Create/Settings 面板之下 -->
+      <Border x:Name="ModalBackdrop" Background="#99000000" IsVisible="False"
+              IsHitTestVisible="True" Grid.RowSpan="3" />
 
       <!-- 顶部：账号 -->
       <Button x:Name="AccountButton" Grid.Row="0" Classes="account"
@@ -352,8 +364,52 @@
                    HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="620" />
         <TextBlock x:Name="SelectedProfileMeta" FontSize="17" Classes="muted"
                    HorizontalAlignment="Center" />
+
+        <!-- 首页三张占位卡片：纯占位，不接真实 Forge / 档案 / GitHub 数据 -->
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                      HorizontalAlignment="Center" MaxWidth="900" Margin="0,14,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <Border x:Name="ForgeCard" Width="264" MinHeight="112" CornerRadius="8"
+                    Background="#1B1E1F" BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="⚒" FontSize="30" Foreground="#E2652B" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                  <TextBlock x:Name="ForgeCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="ForgeCardHint" Classes="muted" FontSize="12" TextWrapping="Wrap"
+                             MaxWidth="190" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border x:Name="ProfileCard" Width="264" MinHeight="112" CornerRadius="8"
+                    Background="#1B1E1F" BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="◉" FontSize="30" Foreground="#C9C29A" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                  <TextBlock x:Name="ProfileCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="ProfileCardHint" Classes="muted" FontSize="12" TextWrapping="Wrap"
+                             MaxWidth="190" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border x:Name="GithubCard" Width="264" MinHeight="112" CornerRadius="8"
+                    Background="#1B1E1F" BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="◆" FontSize="30" Foreground="#9FA8A6" VerticalAlignment="Center" />
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                  <TextBlock x:Name="GithubCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="GithubCardHint" Classes="muted" FontSize="12" TextWrapping="Wrap"
+                             MaxWidth="190" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
         <TextBlock Text="{DynamicResource L.onlineHint}" Classes="muted" FontSize="13" HorizontalAlignment="Center"
-                   Margin="0,18,0,0" />
+                   Margin="0,12,0,0" />
       </StackPanel>
 
       <!-- 错误 -->
@@ -365,6 +421,7 @@
           <StackPanel Orientation="Horizontal" Spacing="12">
             <Button x:Name="RetryButton" Classes="side" Width="180" Content="{DynamicResource L.retry}" />
             <Button Classes="side" Width="220" Click="OnMenuSettings" Content="{DynamicResource L.menuSettings}" />
+            <Button x:Name="OpenErrorLogButton" Classes="side" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -419,6 +476,13 @@
             <CheckBox Grid.Column="0" x:Name="MinimizeBox" Content="{DynamicResource L.minimizeOnLaunch}" FontSize="14" />
             <CheckBox Grid.Column="1" x:Name="StopServerBox" Content="{DynamicResource L.stopServerOnExit}" FontSize="14" />
           </Grid>
+
+          <!-- 首页卡片开关 -->
+          <WrapPanel Margin="0,2,0,0" ItemSpacing="16">
+            <CheckBox x:Name="ForgeCardBox" Content="{DynamicResource L.showForgeCard}" FontSize="14" />
+            <CheckBox x:Name="ProfileCardBox" Content="{DynamicResource L.showProfileCard}" FontSize="14" />
+            <CheckBox x:Name="GithubCardBox" Content="{DynamicResource L.showGithubCard}" FontSize="14" />
+          </WrapPanel>
 
           <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,8,0,0">
             <Button x:Name="OpenConfigButton" Classes="link" Content="{DynamicResource L.openConfig}" FontSize="13"
@@ -479,7 +543,21 @@
                            TextWrapping="Wrap" IsVisible="False" />
               </StackPanel>
               <Button x:Name="PlayButton" Grid.Column="1" Classes="play" IsEnabled="False"
-                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <!-- 士兵剪影：纯 XAML 几何图形（头盔 + 肩背），不依赖外部图片 -->
+                  <Path Grid.Column="0" Width="34" Height="34" Stretch="Uniform"
+                        Margin="0,0,12,0" VerticalAlignment="Center"
+                        Fill="#AAFFFFFF"
+                        Data="M17,2 C11,2 7,6 7,11 L7,13 L5,13 L5,17 L7,17 L7,19 C4,20 2,23 1,27 L1,32 L33,32 L33,27 C32,23 30,20 27,19 L27,17 L29,17 L29,13 L27,13 L27,11 C27,6 23,2 17,2 Z M17,6 C20,6 22,8 22,11 C22,14 20,16 17,16 C14,16 12,14 12,11 C12,8 14,6 17,6 Z" />
+                  <TextBlock x:Name="PlayLabel" Grid.Column="1" HorizontalAlignment="Center"
+                             VerticalAlignment="Center" Text="" />
+                </Grid>
+              </Button>
             </Grid>
           </Border>
         </StackPanel>
@@ -488,7 +566,6 @@
   </Grid>
   </Grid>
 
-    <!-- ============ 无边框窗口的缩放热区（盖在最上层，仅 6px 宽） ============ -->
     <!-- ============ 顶部拖动带：整个窗口上沿按住即可拖动 ============
          放在缩放热区之前，热区与右上角窗口按钮都盖在它上面，各司其职。 -->
     <Panel Height="40" VerticalAlignment="Top" Background="Transparent"
@@ -518,8 +595,8 @@
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
                 Margin="0,0,0,0">
       <Button Classes="winctl" Content="&#xE921;" Click="OnWindowMinimize" ToolTip.Tip="最小化" />
-      <Button Classes="winctl" Content="&#xE922;" Click="OnWindowMaximize" ToolTip.Tip="最大化" />
       <Button Classes="winctlClose" Content="&#xE8BB;" Click="OnWindowClose" ToolTip.Tip="关闭" />
     </StackPanel>
   </Grid>
+  </Border>
 </Window>

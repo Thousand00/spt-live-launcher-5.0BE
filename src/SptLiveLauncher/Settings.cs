@@ -54,6 +54,10 @@ public sealed class Settings
     /// <summary>启动游戏后等待进程出现的超时秒数（Tushonka 首次 patching 会比 4.1 慢）。</summary>
     public int GameStartTimeoutSeconds { get; set; } = 180;
 
+    public bool ShowForgeCard { get; set; } = true;
+    public bool ShowProfileCard { get; set; } = true;
+    public bool ShowGithubCard { get; set; } = true;
+
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
     public static string BaseDir => AppContext.BaseDirectory;
@@ -63,6 +67,7 @@ public sealed class Settings
     /// <summary>记录"由启动器拉起的服务端"的 pid，启动器被强杀后下次仍能认领并收尾。</summary>
     public static string ServerPidPath => Path.Combine(BaseDir, "SptLiveLauncher-server.pid");
     public static string LauncherLogPath => Path.Combine(BaseDir, "SptLiveLauncher.log");
+    public static string ErrorLogPath => Path.Combine(BaseDir, "SptLiveLauncher.errors.log");
 
     /// <summary>游戏根目录的标志文件；有它才认为这一层就是游戏根目录。</summary>
     private const string GameMarker = "EscapeFromTarkov.exe";
