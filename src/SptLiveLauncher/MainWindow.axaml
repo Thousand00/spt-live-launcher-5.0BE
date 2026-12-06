@@ -423,7 +423,7 @@
                   </LinearGradientBrush>
                 </Border.Background>
                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                  <Image Source="avares://SptLiveLauncher/assets/oddba-banner.png" Width="176"
+                  <Image Source="avares://SPT.LiveLauncher/assets/oddba-banner.png" Width="176"
                          HorizontalAlignment="Center" />
                 </StackPanel>
               </Border>
