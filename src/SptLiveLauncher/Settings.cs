@@ -30,6 +30,9 @@ public sealed class Settings
     /// <summary>"ru" / "en"。留空 = 跟随 Windows 语言。</summary>
     public string? Language { get; set; }
 
+    /// <summary>配色主题："teal" / "classic" / "midnight"。</summary>
+    public string Theme { get; set; } = "teal";
+
     // ---------------------------------------------------------------- 5.0 BE 适配项
 
     /// <summary>

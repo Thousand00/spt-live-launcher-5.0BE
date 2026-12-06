@@ -30,6 +30,8 @@
     <AvaloniaResource Include="assets\icon\app-256.png" />
     <AvaloniaResource Include="assets\icon\app-64.png" />
     <AvaloniaResource Include="assets\icon\app-32.png" />
+    <!-- 上游原版图标：窗口与托盘统一使用 -->
+    <AvaloniaResource Include="assets\icon\app.ico" />
 
     <!--
       默认大 logo 内嵌进程序集：单文件发布时 exe 旁边不需要再放图片，双击 exe 就能看到完整界面。

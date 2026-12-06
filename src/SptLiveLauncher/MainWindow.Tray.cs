@@ -26,7 +26,7 @@ public partial class MainWindow
             try
             {
                 // 复用项目里已有的窗口图标资源
-                var uri = new Uri("avares://SPT.LiveLauncher/assets/icon/app-64.png");
+                var uri = new Uri("avares://SPT.LiveLauncher/assets/icon/app.ico");
                 icon = new WindowIcon(AssetLoader.Open(uri));
             }
             catch (Exception ex)

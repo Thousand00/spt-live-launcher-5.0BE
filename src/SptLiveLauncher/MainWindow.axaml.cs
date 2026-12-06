@@ -640,6 +640,7 @@ public partial class MainWindow : Window
     {
         LanguageBox.ItemsSource = Loc.Languages.Select(l => l.Name).ToList();
         LanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(Loc.Languages, l => l.Code == Loc.Language));
+        FillThemeBox();
 
         ServerAddressBox.Text = _settings.ServerAddress;
         GamePathBox.Text = _settings.GamePath ?? "";
@@ -664,6 +665,10 @@ public partial class MainWindow : Window
 
         var languageChanged = language != Loc.Language;
         var addressChanged = SptHttp.Normalize(address) != SptHttp.Normalize(_settings.ServerAddress);
+        var theme = AppTheme.Codes[Math.Max(0, ThemeBox.SelectedIndex)];
+
+        _settings.Theme = theme;
+        if (theme != AppTheme.Current) AppTheme.Apply(theme);
 
         _settings.Language = language;
         _settings.ServerAddress = address;
@@ -693,6 +698,14 @@ public partial class MainWindow : Window
         ShowMain();
     }
 
+    private void FillThemeBox()
+    {
+        ThemeBox.ItemsSource = AppTheme.Codes
+            .Select(c => Loc.T("theme" + char.ToUpperInvariant(c[0]) + c[1..]))
+            .ToList();
+        ThemeBox.SelectedIndex = Math.Max(0, Array.IndexOf(AppTheme.Codes, AppTheme.Current));
+    }
+
     private void LeaveSettings()
     {
         if (_ready) ShowMain();
@@ -715,6 +728,7 @@ public partial class MainWindow : Window
         GithubCardHint.Text = Loc.T("githubCardHint");
         OpenErrorLogButton.Content = Loc.T("openErrorLog");
         ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
+        FillThemeBox();
 
         _suppressSelection = true;
         ProfileMenuList.ItemsSource = null;
@@ -802,7 +816,7 @@ public partial class MainWindow : Window
         if (background is not null)
         {
             BackgroundImage.Source = background;
-            BackgroundImage.IsVisible = BackgroundShade.IsVisible = true;
+            BackgroundImage.IsVisible = BackgroundTint.IsVisible = BackgroundShade.IsVisible = true;
         }
 
         var logo = TryLoadImage("logo.png", "logo.webp") ?? LoadEmbeddedLogo();

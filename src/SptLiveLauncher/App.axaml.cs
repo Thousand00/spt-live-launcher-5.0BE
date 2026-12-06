@@ -12,6 +12,7 @@ public partial class App : Application
     {
         var settings = Settings.Load();
         Loc.Apply(settings.Language);
+        AppTheme.Apply(settings.Theme);
         Log.Info($"=== SPT Live Launcher 启动，目录 {Settings.BaseDir} ===");
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

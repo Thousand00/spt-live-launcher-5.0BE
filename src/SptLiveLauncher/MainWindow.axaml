@@ -5,7 +5,7 @@
         Title="SPT Live Launcher (5.0 BE)"
         Width="1320" Height="780" MinWidth="1120" MinHeight="700"
         WindowStartupLocation="CenterScreen"
-        Icon="/assets/icon/app-256.png"
+        Icon="avares://SPT.LiveLauncher/assets/icon/app.ico"
         Background="Transparent">
 
   <Window.Styles>
@@ -52,11 +52,11 @@
       <Setter Property="Background" Value="#232628" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#C9C29A" />
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
       <Setter Property="Foreground" Value="#2A2A24" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#DDD6AE" />
+      <Setter Property="Background" Value="{DynamicResource T.AccentHover}" />
       <Setter Property="Foreground" Value="#1E1E19" />
     </Style>
     <Style Selector="Button.danger">
@@ -113,7 +113,7 @@
       <Setter Property="Background" Value="#2A2C26" />
     </Style>
     <Style Selector="ListBox#ProfileMenuList ListBoxItem:selected Border.marker">
-      <Setter Property="Background" Value="#C9C29A" />
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
     </Style>
 
     <!-- 大号"进入游戏"按钮 -->
@@ -151,7 +151,7 @@
       <Setter Property="Padding" Value="0" />
       <Setter Property="FontSize" Value="34" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#22302A" />
+      <Setter Property="Foreground" Value="{DynamicResource T.BtnText}" />
       <Setter Property="CornerRadius" Value="3" />
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -213,8 +213,8 @@
             <Border Width="62" Height="62" CornerRadius="6">
               <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                  <GradientStop Offset="0" Color="#D9D3B4" />
-                  <GradientStop Offset="1" Color="#6F6A52" />
+                  <GradientStop Offset="0" Color="{DynamicResource T.TileTop}" />
+                  <GradientStop Offset="1" Color="{DynamicResource T.TileBottom}" />
                 </LinearGradientBrush>
               </Border.Background>
               <TextBlock Text="SPT" FontSize="20" FontWeight="Black" Foreground="#2A2A24"
@@ -234,7 +234,7 @@
     <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" ClipToBounds="True">
       <Grid.Background>
         <RadialGradientBrush Center="70%,0%" GradientOrigin="70%,0%" RadiusX="80%" RadiusY="90%">
-          <GradientStop Offset="0" Color="#22352F" />
+          <GradientStop Offset="0" Color="{DynamicResource T.Glow}" />
           <GradientStop Offset="1" Color="#0D0E0F" />
         </RadialGradientBrush>
       </Grid.Background>
@@ -243,6 +243,8 @@
       <Image x:Name="BackgroundImage" Grid.RowSpan="3" Stretch="UniformToFill"
              HorizontalAlignment="Center" VerticalAlignment="Top"
              IsVisible="False" IsHitTestVisible="False" />
+      <Border x:Name="BackgroundTint" Grid.RowSpan="3" IsVisible="False" IsHitTestVisible="False"
+              Background="{DynamicResource T.Tint}" />
       <Border x:Name="BackgroundShade" Grid.RowSpan="3" IsVisible="False" IsHitTestVisible="False">
         <Border.Background>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -276,7 +278,7 @@
                       <Border Grid.Column="1" Width="38" Height="38" CornerRadius="3"
                               Background="#2E302C" Margin="0,0,14,0">
                         <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
-                                   Foreground="#C9C29A" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
                       </Border>
                       <StackPanel Grid.Column="2" VerticalAlignment="Center">
@@ -348,7 +350,7 @@
       <StackPanel x:Name="LoadingPanel" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="18" MaxWidth="760">
         <TextBlock x:Name="LoadingTitle" FontSize="26" Foreground="#E8E6DD" HorizontalAlignment="Center" />
-        <ProgressBar IsIndeterminate="True" Width="380" Foreground="#C9C29A" />
+        <ProgressBar IsIndeterminate="True" Width="380" Foreground="{DynamicResource T.Accent}" />
         <TextBlock x:Name="LoadingDetail" Classes="muted" FontSize="13" HorizontalAlignment="Center"
                    TextTrimming="CharacterEllipsis" MaxWidth="720" />
       </StackPanel>
@@ -367,9 +369,15 @@
                       HorizontalAlignment="Center" MaxWidth="900" Margin="0,14,0,0">
           <StackPanel Orientation="Horizontal" Spacing="16">
             <Border x:Name="ForgeCard" Width="264" MinHeight="112" CornerRadius="8"
-                    Background="#1B1E1F" BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+                    BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop}" />
+                  <GradientStop Offset="1" Color="#121314" />
+                </LinearGradientBrush>
+              </Border.Background>
               <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="⚒" FontSize="30" Foreground="#E2652B" VerticalAlignment="Center" />
+                <TextBlock Text="⚒" FontSize="30" Foreground="{DynamicResource T.Accent}" VerticalAlignment="Center" />
                 <StackPanel VerticalAlignment="Center" Spacing="4">
                   <TextBlock x:Name="ForgeCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
                              TextTrimming="CharacterEllipsis" />
@@ -379,9 +387,15 @@
               </StackPanel>
             </Border>
             <Border x:Name="ProfileCard" Width="264" MinHeight="112" CornerRadius="8"
-                    Background="#1B1E1F" BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+                    BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop2}" />
+                  <GradientStop Offset="1" Color="#131414" />
+                </LinearGradientBrush>
+              </Border.Background>
               <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="◉" FontSize="30" Foreground="#C9C29A" VerticalAlignment="Center" />
+                <TextBlock Text="◉" FontSize="30" Foreground="{DynamicResource T.Accent}" VerticalAlignment="Center" />
                 <StackPanel VerticalAlignment="Center" Spacing="4">
                   <TextBlock x:Name="ProfileCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
                              TextTrimming="CharacterEllipsis" />
@@ -391,9 +405,15 @@
               </StackPanel>
             </Border>
             <Border x:Name="GithubCard" Width="264" MinHeight="112" CornerRadius="8"
-                    Background="#1B1E1F" BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+                    BorderBrush="#34373A" BorderThickness="1" Padding="14,16">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop2}" />
+                  <GradientStop Offset="1" Color="#131414" />
+                </LinearGradientBrush>
+              </Border.Background>
               <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="◆" FontSize="30" Foreground="#9FA8A6" VerticalAlignment="Center" />
+                <TextBlock Text="◆" FontSize="30" Foreground="{DynamicResource T.Accent}" VerticalAlignment="Center" />
                 <StackPanel VerticalAlignment="Center" Spacing="4">
                   <TextBlock x:Name="GithubCardTitle" FontSize="18" FontWeight="SemiBold" Foreground="#ECEAE1"
                              TextTrimming="CharacterEllipsis" />
@@ -447,17 +467,18 @@
           <TextBlock Text="{DynamicResource L.settingsTitle}" FontSize="22" FontWeight="Bold" Foreground="#E8E6DD"
                      Margin="0,0,0,2" />
 
-          <!-- 语言 + 服务器地址并排，省一行高度 -->
-          <Grid ColumnDefinitions="180,*" ColumnSpacing="16">
-            <StackPanel Grid.Column="0" Spacing="6">
-              <TextBlock Text="{DynamicResource L.language}" Classes="muted" FontSize="12" />
-              <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" FontSize="15" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="6">
-              <TextBlock Text="{DynamicResource L.serverAddress}" Classes="muted" FontSize="12" />
-              <TextBox x:Name="ServerAddressBox" FontSize="15" />
-            </StackPanel>
+          <!-- 语言 + 主题并排 -->
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="8">
+            <TextBlock Text="{DynamicResource L.language}" Classes="muted" FontSize="12" />
+            <ComboBox x:Name="LanguageBox" Grid.Row="1" HorizontalAlignment="Stretch" FontSize="15" />
+            <TextBlock Grid.Column="2" Text="{DynamicResource L.theme}" Classes="muted" FontSize="13" />
+            <ComboBox x:Name="ThemeBox" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" FontSize="16" />
           </Grid>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="{DynamicResource L.serverAddress}" Classes="muted" FontSize="12" />
+            <TextBox x:Name="ServerAddressBox" FontSize="15" />
+          </StackPanel>
 
           <StackPanel Spacing="6">
             <TextBlock Text="{DynamicResource L.gamePath}" Classes="muted" FontSize="12" />
@@ -546,8 +567,8 @@
                   <Border CornerRadius="3">
                     <Border.Background>
                       <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                        <GradientStop Offset="0" Color="#E6EFEA" />
-                        <GradientStop Offset="1" Color="#94B1A5" />
+                        <GradientStop Offset="0" Color="{DynamicResource T.BtnTop}" />
+                        <GradientStop Offset="1" Color="{DynamicResource T.BtnBottom}" />
                       </LinearGradientBrush>
                     </Border.Background>
                   </Border>
@@ -586,7 +607,7 @@
                   </Border>
                   <TextBlock x:Name="PlayLabel" HorizontalAlignment="Center"
                              VerticalAlignment="Center" Text="" FontSize="34"
-                             FontWeight="SemiBold" Foreground="#22302A" Margin="40,0,0,2">
+                             FontWeight="SemiBold" Foreground="{DynamicResource T.BtnText}" Margin="40,0,0,2">
                     <TextBlock.Effect>
                       <DropShadowEffect OffsetX="0" OffsetY="1" BlurRadius="0" Color="#B3FFFFFF" />
                     </TextBlock.Effect>
