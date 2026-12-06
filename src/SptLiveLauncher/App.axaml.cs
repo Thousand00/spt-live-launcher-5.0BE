@@ -18,21 +18,15 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var window = new MainWindow();
-            window.SetupTrayIcon();
-            window.Closing += (_, e) =>
-            {
-                if (!window.ExitRequested)
-                {
-                    e.Cancel = true;
-                    window.HideToTray();
-                    return;
-                }
-
-                window.DisposeTray();
-                window.OnClosingCleanup();
-            };
+            // 关窗即退出：按 StopServerOnExit 设置决定是否停掉我们拉起的服务端
+            window.Closing += (_, _) => window.OnClosingCleanup();
             desktop.MainWindow = window;
-            SingleInstance.StartListening(() => window.ShowFromTray());
+            // 单实例：再次双击时唤起已有窗口
+            SingleInstance.StartListening(() =>
+            {
+                window.Show();
+                window.Activate();
+            });
         }
 
         base.OnFrameworkInitializationCompleted();

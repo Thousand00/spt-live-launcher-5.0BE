@@ -6,7 +6,10 @@
         Width="1320" Height="780" MinWidth="1120" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Icon="avares://SPT.LiveLauncher/assets/icon/app.ico"
-        Background="Transparent">
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Background="#0D0E0F">
 
   <Window.Styles>
     <Style Selector="TextBlock">
@@ -245,9 +248,8 @@
     </Style>
   </Window.Styles>
 
-  <!-- 圆角外壳：窗口本体透明，只有圆角内部绘制底色，四角自然透出；白色细描边模拟系统窗口边框 -->
-  <Border CornerRadius="14" ClipToBounds="True" Background="#0D0E0F"
-          BorderBrush="#59FFFFFF" BorderThickness="1">
+  <!-- 系统窗口：圆角/白边/阴影/缩放由 Windows 绘制（NoChrome 只隐藏标题栏条） -->
+  <Panel>
   <Grid>
   <Grid RowDefinitions="*,Auto">
     <!-- 顶部不再占用一条标题栏：窗口按钮浮在主区右上角，其余靠拖拽侧栏空白处移动窗口 -->
@@ -698,26 +700,6 @@
     <Panel Height="40" VerticalAlignment="Top" Background="Transparent"
            PointerPressed="OnTitleBarPressed" />
 
-    <!-- ============ 无边框窗口的缩放热区（盖在最上层，仅 6px 宽） ============ -->
-    <Panel IsHitTestVisible="True">
-      <Panel Tag="N" Height="6" VerticalAlignment="Top" Background="Transparent"
-             Cursor="SizeNorthSouth" PointerPressed="OnEdgePointerPressed" />
-      <Panel Tag="S" Height="6" VerticalAlignment="Bottom" Background="Transparent"
-             Cursor="SizeNorthSouth" PointerPressed="OnEdgePointerPressed" />
-      <Panel Tag="W" Width="6" HorizontalAlignment="Left" Background="Transparent"
-             Cursor="SizeWestEast" PointerPressed="OnEdgePointerPressed" />
-      <Panel Tag="E" Width="6" HorizontalAlignment="Right" Background="Transparent"
-             Cursor="SizeWestEast" PointerPressed="OnEdgePointerPressed" />
-      <Panel Tag="NW" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Top"
-             Background="Transparent" Cursor="TopLeftCorner" PointerPressed="OnEdgePointerPressed" />
-      <Panel Tag="NE" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Top"
-             Background="Transparent" Cursor="TopRightCorner" PointerPressed="OnEdgePointerPressed" />
-      <Panel Tag="SW" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Bottom"
-             Background="Transparent" Cursor="BottomLeftCorner" PointerPressed="OnEdgePointerPressed" />
-      <Panel Tag="SE" Width="12" Height="12" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-             Background="Transparent" Cursor="BottomRightCorner" PointerPressed="OnEdgePointerPressed" />
-    </Panel>
-
     <!-- ============ 右上角悬浮窗口按钮 ============ -->
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top"
                 Margin="0,0,0,0">
@@ -725,5 +707,5 @@
       <Button Classes="winctlClose" Content="&#xE8BB;" Click="OnWindowClose" ToolTip.Tip="关闭" />
     </StackPanel>
   </Grid>
-  </Border>
+  </Panel>
 </Window>

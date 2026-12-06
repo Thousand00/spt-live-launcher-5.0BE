@@ -69,12 +69,11 @@ public partial class MainWindow : Window
         BeginResizeDrag(dir.Value, e);
     }
 
-    private void OnWindowClose(object? sender, RoutedEventArgs e) => HideToTray();
+    private void OnWindowClose(object? sender, RoutedEventArgs e) => Close();
 
     public MainWindow()
     {
         InitializeComponent();
-        SystemDecorations = SystemDecorations.None;
         LoadCustomImages();
 
         // 首页卡片：Forge/GitHub 点击打开网页，存档卡点击弹出账号菜单
@@ -340,7 +339,7 @@ public partial class MainWindow : Window
     private void OnMenuClose(object? sender, RoutedEventArgs e)
     {
         AccountButton.Flyout?.Hide();
-        ExitApp();
+        Close();
     }
 
     /// <summary>5.0 隐身模式：用登录名进入。</summary>
