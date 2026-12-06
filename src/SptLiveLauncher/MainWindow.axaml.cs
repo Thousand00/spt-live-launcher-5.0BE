@@ -780,9 +780,7 @@ public partial class MainWindow : Window
             visible[i].Margin = i < visible.Count - 1
                 ? new Avalonia.Thickness(0, 0, 18, 0) : new Avalonia.Thickness(0);
 
-        HomePanel.ColumnDefinitions.Clear();
-        for (var i = 0; i < Math.Max(1, visible.Count); i++)
-            HomePanel.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        HomePanel.Columns = Math.Max(1, visible.Count);
     }
 
     /// <summary>把当前账号填进存档卡（上游 ProfileCard 行为）。</summary>

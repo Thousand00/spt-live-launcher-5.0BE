@@ -407,8 +407,8 @@
       <StackPanel x:Name="OnlinePanel" Grid.Row="1" IsVisible="False"
                   HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" MinWidth="420">
         <!-- 首页三张卡片（上游样式） -->
-        <Grid x:Name="HomePanel" ColumnDefinitions="Auto,Auto,Auto" Margin="0,14,0,0"
-              HorizontalAlignment="Center" VerticalAlignment="Center">
+        <UniformGrid x:Name="HomePanel" Columns="3" Margin="0,14,0,0"
+                     HorizontalAlignment="Center" VerticalAlignment="Center">
           <!-- SPT Forge -->
           <Button x:Name="ForgeCard" Classes="card" Margin="0,0,18,0">
             <Grid RowDefinitions="150,*">
@@ -496,7 +496,7 @@
               </Grid>
             </Grid>
           </Button>
-        </Grid>
+        </UniformGrid>
 
         <TextBlock Text="{DynamicResource L.onlineHint}" Classes="muted" FontSize="13" HorizontalAlignment="Center"
                    Margin="0,12,0,0" />
