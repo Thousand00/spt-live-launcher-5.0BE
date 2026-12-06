@@ -162,8 +162,22 @@
     <Style Selector="Button.play:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
     </Style>
-    <Style Selector="Button.play:disabled /template/ ContentPresenter">
-      <Setter Property="Opacity" Value="0.55" />
+    <Style Selector="Button.play Border.playGlow">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.play:pointerover Border.playGlow">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.play:pressed Border.playGlow">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.play:disabled Grid.playBody">
+      <Setter Property="Opacity" Value="0.45" />
     </Style>
 
     <!-- 弹层（新建账号 / 设置 / 错误） -->
@@ -527,7 +541,7 @@
               </StackPanel>
               <Button x:Name="PlayButton" Grid.Column="1" Classes="play" IsEnabled="False"
                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                <Grid>
+                <Grid Classes="playBody">
                   <!-- 底层：上游 teal 浅色渐变 -->
                   <Border CornerRadius="3">
                     <Border.Background>
@@ -559,6 +573,8 @@
                   <Image Source="avares://SPT.LiveLauncher/assets/play-soldier.png" Height="74" Stretch="Uniform"
                          HorizontalAlignment="Left" VerticalAlignment="Bottom"
                          Margin="22,0,0,-2" Opacity="0.32" />
+                  <!-- 悬停高亮 -->
+                  <Border Classes="playGlow" CornerRadius="3" Background="#2EFFFFFF" />
                   <!-- 顶部亮边 + 底部暗边 -->
                   <Border CornerRadius="3" BorderThickness="0,1,0,1">
                     <Border.BorderBrush>
