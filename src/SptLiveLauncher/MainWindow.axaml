@@ -412,19 +412,20 @@
         <!-- 首页三张卡片（上游样式） -->
         <UniformGrid x:Name="HomePanel" Columns="3" Margin="0,14,0,0"
                      HorizontalAlignment="Center" VerticalAlignment="Center">
-          <!-- SPT Forge -->
+          <!-- ODDBA 中文社区 -->
           <Button x:Name="ForgeCard" Classes="card" Margin="0,0,18,0">
             <Grid RowDefinitions="150,*">
               <Border>
                 <Border.Background>
                   <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Offset="0" Color="{DynamicResource T.CardTop}" />
+                    <GradientStop Offset="0" Color="#1D63D8" />
                     <GradientStop Offset="1" Color="#121314" />
                   </LinearGradientBrush>
                 </Border.Background>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
-                  <TextBlock Text="⚒" FontSize="56" Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center" />
-                  <TextBlock Text="SPT FORGE" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                  <Image Source="avares://SptLiveLauncher/assets/oddba_logo_icon.png" Width="84" Height="84"
+                         HorizontalAlignment="Center" />
+                  <TextBlock Text="ODDBA" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
                              HorizontalAlignment="Center" />
                 </StackPanel>
               </Border>
@@ -475,20 +476,19 @@
             </Grid>
           </Button>
 
-          <!-- GitHub -->
+          <!-- 即将推出 -->
           <Button x:Name="GithubCard" Classes="card">
             <Grid RowDefinitions="150,*">
               <Border>
                 <Border.Background>
                   <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                    <GradientStop Offset="0" Color="#24272C" />
+                    <GradientStop Offset="0" Color="{DynamicResource T.CardTop}" />
                     <GradientStop Offset="1" Color="#121314" />
                   </LinearGradientBrush>
                 </Border.Background>
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
-                  <TextBlock Text="&lt;/&gt;" FontFamily="Consolas" FontSize="50" FontWeight="Bold"
-                             Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center" />
-                  <TextBlock Text="GITHUB" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6">
+                  <TextBlock Text="⏳" FontSize="56" HorizontalAlignment="Center" />
+                  <TextBlock Text="COMING SOON" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
                              HorizontalAlignment="Center" />
                 </StackPanel>
               </Border>
@@ -538,7 +538,7 @@
       </Border>
 
       <!-- 设置 -->
-      <Border x:Name="SettingsPanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="600" MaxHeight="600">
+      <Border x:Name="SettingsPanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="720" MaxHeight="760">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Spacing="10">
           <TextBlock Text="{DynamicResource L.settingsTitle}" FontSize="22" FontWeight="Bold" Foreground="#E8E6DD"

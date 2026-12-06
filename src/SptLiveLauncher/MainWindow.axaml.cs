@@ -77,8 +77,7 @@ public partial class MainWindow : Window
         LoadCustomImages();
 
         // 首页卡片：Forge/GitHub 点击打开网页，存档卡点击弹出账号菜单
-        ForgeCard.Click += (_, _) => OpenUrl("https://sp-mod.com/");
-        GithubCard.Click += (_, _) => OpenUrl("https://github.com/ZhsSHBear/spt-live-launcher./releases");
+        ForgeCard.Click += (_, _) => OpenUrl("https://sns.oddba.cn/");
         ProfileCard.Click += (_, _) => AccountButton.Flyout?.ShowAt(AccountButton);
         OpenErrorLogButton.Content = Loc.T("openErrorLog");
 
