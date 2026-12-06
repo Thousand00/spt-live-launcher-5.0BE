@@ -148,39 +148,22 @@
     <Style Selector="Button.play">
       <Setter Property="MinWidth" Value="190" />
       <Setter Property="MinHeight" Value="66" />
-      <Setter Property="Padding" Value="18,0" />
-      <Setter Property="FontSize" Value="28" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="34" />
       <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#2A241F" />
-      <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="#22302A" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
       <Setter Property="Cursor" Value="Hand" />
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Offset="0" Color="#E2652B" />
-          <GradientStop Offset="1" Color="#C4501E" />
-        </LinearGradientBrush>
-      </Setter>
+      <!-- 外观由内部多层 Border 绘制，外层保持透明 -->
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.play:pointerover /template/ ContentPresenter">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Offset="0" Color="#F07C3A" />
-          <GradientStop Offset="1" Color="#D45D24" />
-        </LinearGradientBrush>
-      </Setter>
-      <Setter Property="Foreground" Value="#1E1A17" />
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.play:disabled /template/ ContentPresenter">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Offset="0" Color="#4A4641" />
-          <GradientStop Offset="1" Color="#37342F" />
-        </LinearGradientBrush>
-      </Setter>
       <Setter Property="Opacity" Value="0.55" />
-      <Setter Property="Foreground" Value="#8E8B84" />
     </Style>
 
     <!-- 弹层（新建账号 / 设置 / 错误） -->
@@ -545,17 +528,26 @@
               <Button x:Name="PlayButton" Grid.Column="1" Classes="play" IsEnabled="False"
                       HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <Grid>
-                  <!-- 底层：主题渐变（沿用我们的橙色） -->
-                  <Border CornerRadius="12">
+                  <!-- 底层：上游 teal 浅色渐变 -->
+                  <Border CornerRadius="3">
                     <Border.Background>
-                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-                        <GradientStop Offset="0" Color="#E2652B" />
-                        <GradientStop Offset="1" Color="#C4501E" />
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#E6EFEA" />
+                        <GradientStop Offset="1" Color="#94B1A5" />
                       </LinearGradientBrush>
                     </Border.Background>
                   </Border>
+                  <!-- 地平线上的烟雾 -->
+                  <Border CornerRadius="3">
+                    <Border.Background>
+                      <RadialGradientBrush Center="50%,60%" GradientOrigin="50%,60%" RadiusX="70%" RadiusY="55%">
+                        <GradientStop Offset="0" Color="#66FFFFFF" />
+                        <GradientStop Offset="1" Color="#00FFFFFF" />
+                      </RadialGradientBrush>
+                    </Border.Background>
+                  </Border>
                   <!-- 地面：底部压暗 -->
-                  <Border CornerRadius="12">
+                  <Border CornerRadius="3">
                     <Border.Background>
                       <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                         <GradientStop Offset="0.68" Color="#00000000" />
@@ -563,13 +555,22 @@
                       </LinearGradientBrush>
                     </Border.Background>
                   </Border>
-                  <!-- 士兵剪影：取自上游 play-soldier.png，贴底左对齐、半透明 -->
+                  <!-- 士兵剪影：上游原图，贴底左对齐、半透明 -->
                   <Image Source="avares://SPT.LiveLauncher/assets/play-soldier.png" Height="74" Stretch="Uniform"
                          HorizontalAlignment="Left" VerticalAlignment="Bottom"
                          Margin="22,0,0,-2" Opacity="0.32" />
+                  <!-- 顶部亮边 + 底部暗边 -->
+                  <Border CornerRadius="3" BorderThickness="0,1,0,1">
+                    <Border.BorderBrush>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#99FFFFFF" />
+                        <GradientStop Offset="1" Color="#40000000" />
+                      </LinearGradientBrush>
+                    </Border.BorderBrush>
+                  </Border>
                   <TextBlock x:Name="PlayLabel" HorizontalAlignment="Center"
                              VerticalAlignment="Center" Text="" FontSize="34"
-                             FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,2">
+                             FontWeight="SemiBold" Foreground="#22302A" Margin="40,0,0,2">
                     <TextBlock.Effect>
                       <DropShadowEffect OffsetX="0" OffsetY="1" BlurRadius="0" Color="#B3FFFFFF" />
                     </TextBlock.Effect>
